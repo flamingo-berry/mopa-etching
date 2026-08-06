@@ -1,0 +1,42 @@
+{
+ "model": "OmTech LYF-60W",
+ "source": "OmTech LYF-60W manual V20240830 (user upload) + JPT M7 family datasheet",
+ "rated_power_W": 60.0,
+ "wavelength_nm": 1064.0,
+ "pulse_ns_range": [
+  2,
+  500
+ ],
+ "freq_khz_range": [
+  1,
+  4000
+ ],
+ "speed_mm_s_range": [
+  1,
+  7000
+ ],
+ "power_pct_range": [
+  0,
+  100
+ ],
+ "power_pct_advisory": [
+  10,
+  75
+ ],
+ "power_pct_life_warning": 80,
+ "field_mm": [
+  175,
+  175
+ ],
+ "f_theta_mm": 254.0,
+ "beam_diameter_mm": 7.0,
+ "M2": 1.3,
+ "spot_radius_um": 32.0,
+ "rayleigh_mm": 2.1,
+ "max_depth_single_pass_mm": 0.07,
+ "min_line_width_mm": 0.15,
+ "notes": [
+  "spot radius computed: w0 = 2*M2*lambda*f/(pi*D) ~ 32 um (not published by OmTech)",
+  "manual focus only; defocus modeled as w(z)=w0*sqrt(1+(z/zR)^2)"
+ ]
+}
