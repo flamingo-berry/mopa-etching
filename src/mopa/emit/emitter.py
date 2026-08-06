@@ -48,6 +48,24 @@ def build_panel(out_path, presets=None):
     return out
 
 
+def build_static(template_name, out_path):
+    """Static pages (shop guide, landing): CSS splice only, no data blob."""
+    html = (TPL / template_name).read_text()
+    html = html.replace("/*__CSS__*/", (TPL / "panel.css").read_text())
+    out = Path(out_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html)
+    return out
+
+
+def build_guide(out_path):
+    return build_static("guide.html.tpl", out_path)
+
+
+def build_landing(out_path):
+    return build_static("landing.html.tpl", out_path)
+
+
 def build_compiler(out_path, presets=None, atlas=None):
     data = build_data(presets)
     html = (TPL / "compiler.html.tpl").read_text()

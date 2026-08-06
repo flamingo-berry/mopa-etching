@@ -13,6 +13,11 @@ results without exhaustively marking test strips.
   daylight/LED, spectral reflectance, a diffraction diagram, regime badge, and
   derived quantities. A preset dropdown carries the manufacturer colour-card
   recipes, model-mined named colors, and four creative effects.
+- `artifacts/dist/mopa_shop_guide.html` — step-by-step shop-floor instructions
+  (safety, focus, calibration burn, compiling, test coupon, real job) written
+  for someone who has never used any of this; printable.
+- `artifacts/dist/index.html` — landing page linking the three pages above
+  (keep the dist files in one folder so its relative links work).
 - `src/mopa/` — the Python physics engine (ground truth). The JS in the panel is
   a function-for-function mirror, parity-tested to ~1e-12.
 
