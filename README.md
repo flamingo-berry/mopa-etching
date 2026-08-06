@@ -12,6 +12,7 @@ A energy bookkeeping (exact) -> B thermal (analytic, softened) -> C surface stat
 D optics (transfer-matrix thin film + gratings, exact given C) -> E colorimetry
 (CIE, exact). Honesty: uncalibrated absolute color ~ dE00 10-20 per the
 literature; trends/ordering/angle behavior/regimes are the reliable part.
+Calibration on the manufacturer colour card typically reaches dE00 2-5.
 
 ## Ground truth
 
