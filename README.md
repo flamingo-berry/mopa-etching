@@ -12,3 +12,13 @@ A energy bookkeeping (exact) -> B thermal (analytic, softened) -> C surface stat
 D optics (transfer-matrix thin film + gratings, exact given C) -> E colorimetry
 (CIE, exact). Honesty: uncalibrated absolute color ~ dE00 10-20 per the
 literature; trends/ordering/angle behavior/regimes are the reliable part.
+
+## Ground truth
+
+- OmTech LYF-60W manual V20240830 (machine envelope).
+- JPT M7 waveform table: 16 discrete pulse widths, per-waveform max PRF and
+  cut-off frequency (below cut-off the source holds peak power and average power
+  collapses) — `data/machine/jpt_m7_waveforms.json` with provenance.
+- LightBurn Colour Card (manufacturer download): 12 recipes for the 60W-M7,
+  used as anchors, presets, and the default calibration grid. The card asks for
+  8/10/55 ns — not real M7 waveforms; the constraint engine flags the snap.
