@@ -1,0 +1,45 @@
+{
+ "provenance": "LightBurn galvo docs + EZCad2 manual; LightBurn is primary (user), EZCad alias shown",
+ "params": [
+  {
+   "key": "pulse_ns",
+   "lightburn": "Q-Pulse Width (ns)",
+   "ezcad": "Q Pulse Width"
+  },
+  {
+   "key": "freq_khz",
+   "lightburn": "Frequency (kHz)",
+   "ezcad": "Frequency"
+  },
+  {
+   "key": "power_pct",
+   "lightburn": "Max Power (%)",
+   "ezcad": "Power (%)"
+  },
+  {
+   "key": "speed_mm_s",
+   "lightburn": "Speed (mm/s)",
+   "ezcad": "Speed"
+  },
+  {
+   "key": "interval_mm",
+   "lightburn": "Interval (mm)",
+   "ezcad": "Hatch Line Space"
+  },
+  {
+   "key": "hatch_angle_deg",
+   "lightburn": "Scan Angle (deg)",
+   "ezcad": "Hatch Angle"
+  },
+  {
+   "key": "passes",
+   "lightburn": "Number of Passes",
+   "ezcad": "Loop Count"
+  },
+  {
+   "key": "defocus_mm",
+   "lightburn": "Z Offset (mm)",
+   "ezcad": "(manual focus column)"
+  }
+ ]
+}
