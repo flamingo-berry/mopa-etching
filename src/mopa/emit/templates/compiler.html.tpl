@@ -158,6 +158,11 @@ progress { width: 100%; height: 6px; }
             </select>
             <span class="help" tabindex="0" data-tip="Optional fourth channel extracted as min(C,M,Y). Stays black: magnetite-rich light-trapping recipe, dark and angle-stable - anchors the image while CMY cycle around it. Mirror-bright: light remelt polish; the diffuse preview shows it tan, but on metal it reads as bright specular steel that flashes at the mirror angle (always marked full-strength). No K: three channels only." data-pos="below">?</span>
           </div>
+          <div class="optrow"><button id="cmy-gif">Angle-sweep GIF (0° → θ → 0°)</button>
+            <span class="help" tabindex="0" data-tip="Renders the predicted marked image at 21 viewing angles from head-on to theta and packs them into a looping animated GIF (ping-pong sweep with holds at both ends) - a preview of the color carousel as you swoop the part. Same physics as the previews; generated entirely in this page." data-pos="below">?</span>
+            <a id="cmy-gif-dl" style="display:none" download="mopa_cmy_cycle_sweep.gif">download GIF</a>
+          </div>
+          <div id="cmy-gif-out"></div>
           <div class="status" id="cmy-status"></div>
         </div>
 
