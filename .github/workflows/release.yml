@@ -1,0 +1,48 @@
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create tags
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag () {
+            if git ls-remote --exit-code --tags origin "refs/tags/$1" >/dev/null; then return 0; fi
+            git tag -a "$1" -m "$2" "$3"
+            git push origin "refs/tags/$1"
+          }
+          tag v0.1.0-alpha "Physics engine complete in Python and JS. No UI yet." 48c2200c47dd82add169dd6f6f4f45b871a75a0a
+          tag v0.1.0-beta "Panel and image compiler pages." 095cf864cd40049cafe619a859d5ba3f4565e661
+          tag v0.1.0-rc "All four pages." ed4955be82bbe102057d1a07660082f1c97f2ab0
+          tag v0.1.0 "First release: engine, calibration, four offline pages." 54e0c2896b31ee4c6210c55c72a0ed826d34e237
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.1.0 >/dev/null 2>&1; then exit 0; fi
+          gh release create v0.1.0 \
+            --title "v0.1.0" \
+            --notes-file .github/release_notes.md \
+            artifacts/dist/index.html \
+            artifacts/dist/mopa_panel.html \
+            artifacts/dist/mopa_image_compiler.html \
+            artifacts/dist/mopa_shop_guide.html
+      - name: Delete merged branches and this branch
+        run: |
+          for b in feat/machine-model feat/optics-colorimetry feat/thermal-surface \
+                   feat/forward-model feat/calibration feat/probe-atlas feat/js-parity \
+                   feat/panel feat/image-compiler feat/cmy-cycle feat/angle-gif \
+                   feat/shop-pages feat/pages-deploy docs/finalize ci/release; do
+            git push origin --delete "$b" || true
+          done
