@@ -279,6 +279,11 @@ progress { width: 100%; height: 6px; }
             </select>
             <span class="help" tabindex="0" data-tip="Optional fourth channel extracted as min(C,M,Y). Stays black: magnetite-rich light-trapping recipe, dark and angle-stable - anchors the image while CMY cycle around it. Mirror-bright: light remelt polish; the diffuse preview shows it tan, but on metal it reads as bright specular steel that flashes at the mirror angle (always marked full-strength). No K: three channels only." data-pos="below">?</span>
           </div>
+          <div class="optrow"><button id="cmy-gif">Angle-sweep GIF (0° → θ → 0°)</button>
+            <span class="help" tabindex="0" data-tip="Renders the predicted marked image at 21 viewing angles from head-on to theta and packs them into a looping animated GIF (ping-pong sweep with holds at both ends) - a preview of the color carousel as you swoop the part. Same physics as the previews; generated entirely in this page." data-pos="below">?</span>
+            <a id="cmy-gif-dl" style="display:none" download="mopa_cmy_cycle_sweep.gif">download GIF</a>
+          </div>
+          <div id="cmy-gif-out"></div>
           <div class="status" id="cmy-status"></div>
         </div>
 
@@ -1687,6 +1692,137 @@ async function encodeCmyCycle() {
     previews: pv, notes, previewOrder: ["original", "head_on", `tilted_${theta}`] };
 }
 
+// ---------------- CMY angle-sweep GIF ----------------
+// The per-pixel layer assignment is angle-independent; only each layer's color
+// moves. So the animation is one LZW-encoded index frame reused with a
+// different local color table per frame - encode once, restyle per angle.
+function cmyGifLzw(indices, minCodeSize) {
+  const out = [];
+  let cur = 0, curBits = 0;
+  const emit = (code, size) => {
+    cur |= code << curBits; curBits += size;
+    while (curBits >= 8) { out.push(cur & 255); cur >>= 8; curBits -= 8; }
+  };
+  const CLEAR = 1 << minCodeSize, EOI = CLEAR + 1;
+  let dict = new Map(), next = EOI + 1, codeSize = minCodeSize + 1;
+  emit(CLEAR, codeSize);
+  let prev = indices[0];
+  for (let i = 1; i < indices.length; i++) {
+    const k = indices[i];
+    const key = (prev << 8) | k;
+    if (dict.has(key)) { prev = dict.get(key); continue; }
+    emit(prev, codeSize);
+    dict.set(key, next);
+    if (next === 1 << codeSize && codeSize < 12) codeSize++;
+    next++;
+    if (next === 4096) {
+      emit(CLEAR, codeSize);
+      dict = new Map(); next = EOI + 1; codeSize = minCodeSize + 1;
+    }
+    prev = k;
+  }
+  emit(prev, codeSize);
+  emit(EOI, codeSize);
+  if (curBits > 0) out.push(cur & 255);
+  return out;
+}
+
+function cmyBuildGif(W, H, palettes, delaysCs, lzw, minCodeSize, palBits) {
+  const bytes = [];
+  const u16 = (v) => bytes.push(v & 255, (v >> 8) & 255);
+  const str = (s) => { for (const ch of s) bytes.push(ch.charCodeAt(0)); };
+  str("GIF89a"); u16(W); u16(H); bytes.push(0x70, 0, 0);            // no global table
+  bytes.push(0x21, 0xff, 0x0b); str("NETSCAPE2.0"); bytes.push(3, 1); u16(0); bytes.push(0); // loop forever
+  const palLen = 1 << palBits;
+  for (let f = 0; f < palettes.length; f++) {
+    bytes.push(0x21, 0xf9, 4, 0x04, delaysCs[f] & 255, (delaysCs[f] >> 8) & 255, 0, 0);
+    bytes.push(0x2c); u16(0); u16(0); u16(W); u16(H);
+    bytes.push(0x80 | (palBits - 1));
+    for (let c = 0; c < palLen; c++) {
+      const rgb = palettes[f][c] || [0, 0, 0];
+      bytes.push(rgb[0], rgb[1], rgb[2]);
+    }
+    bytes.push(minCodeSize);
+    for (let off = 0; off < lzw.length; off += 255) {
+      const nblk = Math.min(255, lzw.length - off);
+      bytes.push(nblk);
+      for (let j = 0; j < nblk; j++) bytes.push(lzw[off + j]);
+    }
+    bytes.push(0);
+  }
+  bytes.push(0x3b);
+  return new Uint8Array(bytes);
+}
+
+async function cmyMakeGif() {
+  if (state.mode !== "cmy" || !state.result || !state.result.pix) {
+    $("cmy-status").textContent = "compute a CMY-cycle result first (load an image with CMY cycle selected)";
+    return;
+  }
+  const btn = $("cmy-gif");
+  btn.disabled = true;
+  const busy = $("busy");
+  busy.style.display = "block";
+  try {
+    const res = state.result;
+    const theta = res.thetaMax;
+    const STEPS = 21;
+    const angles = [];
+    for (let i = 0; i < STEPS; i++) angles.push((theta * i) / (STEPS - 1));
+    // per-angle colors: steel via bare-substrate Fresnel, layers via full predict
+    const nSub = PHY_ENG.substrateNk(state.material);
+    const rgb255 = (lab) => PHY_ENG.labToSrgb(lab, "D65")
+      .map((x) => Math.round(255 * Math.min(Math.max(x, 0), 1)));
+    const palettes = [];
+    for (let a = 0; a < angles.length; a++) {
+      const phi = angles[a];
+      const Rs = PHY_ENG.reflectanceUnpol([], nSub, phi);
+      const steelLab = PHY_ENG.xyzToLab(PHY_ENG.spectrumToXyz(Rs, "D65"), "D65");
+      const pal = [rgb255(steelLab)];
+      for (const l of res.layers) {
+        const p = PHY_ENG.predict(l.settings, state.material, calib, [phi], false);
+        pal.push(rgb255(p.lab_d65[0]));
+      }
+      palettes.push(pal);
+      busy.value = (100 * a) / angles.length;
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    // index frame (shared by all frames), subsampled to keep the file sane
+    const sub = Math.max(1, Math.ceil(Math.max(res.W, res.H) / 480));
+    const Ws = Math.ceil(res.W / sub), Hs = Math.ceil(res.H / sub);
+    const indices = new Uint8Array(Ws * Hs);
+    for (let y = 0; y < Hs; y++)
+      for (let x = 0; x < Ws; x++)
+        indices[y * Ws + x] = res.pix[(y * sub) * res.W + (x * sub)] + 1;
+    const nColors = res.layers.length + 1;
+    const palBits = Math.max(1, Math.ceil(Math.log2(nColors)));
+    const minCodeSize = Math.max(2, palBits);
+    const lzw = cmyGifLzw(indices, minCodeSize);
+    // ping-pong 0 -> theta -> 0, holding both endpoints
+    const order = [], delays = [];
+    for (let i = 0; i < STEPS; i++) { order.push(i); delays.push(i === STEPS - 1 ? 60 : 7); }
+    for (let i = STEPS - 2; i >= 1; i--) { order.push(i); delays.push(7); }
+    order.push(0); delays.push(60);
+    const bytes = cmyBuildGif(Ws, Hs, order.map((i) => palettes[i]), delays,
+      lzw, minCodeSize, palBits);
+    const url = URL.createObjectURL(new Blob([bytes], { type: "image/gif" }));
+    const out = $("cmy-gif-out");
+    out.innerHTML = "";
+    const img = document.createElement("img");
+    img.src = url;
+    img.style.maxWidth = "100%";
+    img.style.imageRendering = "pixelated";
+    out.appendChild(img);
+    const a = $("cmy-gif-dl");
+    a.href = url;
+    a.style.display = "";
+    a.textContent = `download GIF (${(bytes.length / 1048576).toFixed(1)} MB)`;
+  } finally {
+    busy.style.display = "none";
+    btn.disabled = false;
+  }
+}
+
 // ------------------------------------------------ rendering
 function renderResult(res) {
   state.result = res;
@@ -2035,6 +2171,7 @@ function wire() {
     schedule();
   });
   $("cmy-k").addEventListener("change", (e) => { state.cmyK = e.target.value; schedule(); });
+  $("cmy-gif").addEventListener("click", cmyMakeGif);
   $("calib-import").addEventListener("change", (e) => {
     const f = e.target.files[0];
     if (!f) return;
