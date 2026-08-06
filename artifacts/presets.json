@@ -1,0 +1,1196 @@
+{
+ "named": {
+  "gold": [
+   {
+    "settings": {
+     "power_pct": 33.1,
+     "speed_mm_s": 152,
+     "freq_khz": 2308.5,
+     "pulse_ns": 13,
+     "interval_mm": 0.0346,
+     "hatch_angle_deg": 0.0,
+     "passes": 3,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     63.43258081909707,
+     8.624498256908723,
+     41.738512432832245
+    ],
+    "srgb": [
+     0.7441249138062175,
+     0.573582584658134,
+     0.30746512299302636
+    ],
+    "H_nm": 102.00902981361669,
+    "regime": "oxide_color",
+    "dE_to_target": 1.81
+   },
+   {
+    "settings": {
+     "power_pct": 46.8,
+     "speed_mm_s": 1040,
+     "freq_khz": 2616.2,
+     "pulse_ns": 30,
+     "interval_mm": 0.0059,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     62.70419681842217,
+     9.988039809268452,
+     50.12862907417627
+    ],
+    "srgb": [
+     0.7527631746116491,
+     0.5616788518216903,
+     0.23332140933629553
+    ],
+    "H_nm": 108.93034644426321,
+    "regime": "oxide_color",
+    "dE_to_target": 2.59
+   },
+   {
+    "settings": {
+     "power_pct": 51.8,
+     "speed_mm_s": 1148,
+     "freq_khz": 3670.7,
+     "pulse_ns": 6,
+     "interval_mm": 0.0036,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     62.63480106386446,
+     8.093674610427628,
+     39.67557986433927
+    ],
+    "srgb": [
+     0.729475472180197,
+     0.5670252878176913,
+     0.3152885281242228
+    ],
+    "H_nm": 101.6092362196349,
+    "regime": "oxide_color",
+    "dE_to_target": 2.8
+   }
+  ],
+  "bronze": [
+   {
+    "settings": {
+     "power_pct": 18.7,
+     "speed_mm_s": 420,
+     "freq_khz": 1430.6,
+     "pulse_ns": 4,
+     "interval_mm": 0.0042,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     48.018676940113274,
+     18.90046296172344,
+     30.547251158654646
+    ],
+    "srgb": [
+     0.6169060677891869,
+     0.39494612051936323,
+     0.24717008711400335
+    ],
+    "H_nm": 22.9408454895882,
+    "regime": "oxide_color",
+    "dE_to_target": 0.52
+   },
+   {
+    "settings": {
+     "power_pct": 21.4,
+     "speed_mm_s": 672,
+     "freq_khz": 1679.9,
+     "pulse_ns": 6,
+     "interval_mm": 0.0028,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     47.6633835178062,
+     19.327471046616346,
+     30.916150454044406
+    ],
+    "srgb": [
+     0.6156357823215706,
+     0.3902576830715134,
+     0.24147677688342323
+    ],
+    "H_nm": 23.23960087233758,
+    "regime": "oxide_color",
+    "dE_to_target": 0.83
+   },
+   {
+    "settings": {
+     "power_pct": 16.5,
+     "speed_mm_s": 475,
+     "freq_khz": 715.0,
+     "pulse_ns": 6,
+     "interval_mm": 0.0079,
+     "hatch_angle_deg": 0.0,
+     "passes": 3,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     48.655471496008396,
+     18.375474597911342,
+     31.401946491949616
+    ],
+    "srgb": [
+     0.6220603077930877,
+     0.4024417825201348,
+     0.24687769515582375
+    ],
+    "H_nm": 22.77169269279336,
+    "regime": "oxide_color",
+    "dE_to_target": 0.89
+   }
+  ],
+  "copper-red": [
+   {
+    "settings": {
+     "power_pct": 18.6,
+     "speed_mm_s": 408,
+     "freq_khz": 314.5,
+     "pulse_ns": 20,
+     "interval_mm": 0.0015,
+     "hatch_angle_deg": 0.0,
+     "passes": 2,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     46.25350403175911,
+     37.481381884529554,
+     20.120401070499902
+    ],
+    "srgb": [
+     0.6815043005783924,
+     0.31896463885281273,
+     0.3055360860332302
+    ],
+    "H_nm": 132.88777516942534,
+    "regime": "oxide_color",
+    "dE_to_target": 2.47
+   },
+   {
+    "settings": {
+     "power_pct": 41.1,
+     "speed_mm_s": 1069,
+     "freq_khz": 546.8,
+     "pulse_ns": 30,
+     "interval_mm": 0.0055,
+     "hatch_angle_deg": 0.0,
+     "passes": 2,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     46.39180069597771,
+     37.14631086898637,
+     18.81489456111646
+    ],
+    "srgb": [
+     0.679892052984359,
+     0.32195062704017025,
+     0.31519437217890084
+    ],
+    "H_nm": 135.01971488774834,
+    "regime": "oxide_color",
+    "dE_to_target": 2.51
+   },
+   {
+    "settings": {
+     "power_pct": 35.4,
+     "speed_mm_s": 718,
+     "freq_khz": 600.8,
+     "pulse_ns": 20,
+     "interval_mm": 0.0026,
+     "hatch_angle_deg": 0.0,
+     "passes": 3,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     46.909396381600445,
+     28.586896423734274,
+     14.287220173247924
+    ],
+    "srgb": [
+     0.6356267697388248,
+     0.3583225278602975,
+     0.3475525139697339
+    ],
+    "H_nm": 223.61185294808308,
+    "regime": "oxide_color",
+    "dE_to_target": 2.87
+   }
+  ],
+  "purple": [
+   {
+    "settings": {
+     "power_pct": 66.7,
+     "speed_mm_s": 3241,
+     "freq_khz": 156.5,
+     "pulse_ns": 350,
+     "interval_mm": 0.0063,
+     "hatch_angle_deg": 0.0,
+     "passes": 3,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     38.07662411321626,
+     23.68174869487518,
+     -22.77269713765921
+    ],
+    "srgb": [
+     0.4307543719779784,
+     0.30181249809284905,
+     0.49680664806073566
+    ],
+    "H_nm": 163.4451300150523,
+    "regime": "oxide_color",
+    "dE_to_target": 4.35
+   },
+   {
+    "settings": {
+     "power_pct": 43.0,
+     "speed_mm_s": 2787,
+     "freq_khz": 207.3,
+     "pulse_ns": 350,
+     "interval_mm": 0.0042,
+     "hatch_angle_deg": 0.0,
+     "passes": 3,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     39.19281664402578,
+     23.057456229676532,
+     -20.369188996208294
+    ],
+    "srgb": [
+     0.44629286545568186,
+     0.31300128864331006,
+     0.49273314679100993
+    ],
+    "H_nm": 161.76819354488563,
+    "regime": "oxide_color",
+    "dE_to_target": 4.54
+   },
+   {
+    "settings": {
+     "power_pct": 50.6,
+     "speed_mm_s": 1204,
+     "freq_khz": 269.8,
+     "pulse_ns": 500,
+     "interval_mm": 0.0062,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     39.65724235907087,
+     22.376931157866842,
+     -19.99825576569636
+    ],
+    "srgb": [
+     0.4479059188400973,
+     0.3191560047138074,
+     0.4949723302265064
+    ],
+    "H_nm": 161.78493488885965,
+    "regime": "oxide_color",
+    "dE_to_target": 4.54
+   }
+  ],
+  "blue": [
+   {
+    "settings": {
+     "power_pct": 79.2,
+     "speed_mm_s": 1895,
+     "freq_khz": 25.0,
+     "pulse_ns": 500,
+     "interval_mm": 0.0238,
+     "hatch_angle_deg": 0.0,
+     "passes": 2,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     48.17060880975767,
+     -4.965730638257219,
+     -21.372458800605063
+    ],
+    "srgb": [
+     0.30842410064103537,
+     0.4648080564951858,
+     0.5881646388866584
+    ],
+    "H_nm": 58.56570826011853,
+    "regime": "oxide_color",
+    "dE_to_target": 4.96
+   },
+   {
+    "settings": {
+     "power_pct": 63.0,
+     "speed_mm_s": 720,
+     "freq_khz": 23.4,
+     "pulse_ns": 350,
+     "interval_mm": 0.017,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     46.584259614722896,
+     -4.064887559892514,
+     -22.593177109423436
+    ],
+    "srgb": [
+     0.29324738174585824,
+     0.4479128976139511,
+     0.5799119671957267
+    ],
+    "H_nm": 57.18523180468491,
+    "regime": "oxide_color",
+    "dE_to_target": 5.18
+   },
+   {
+    "settings": {
+     "power_pct": 69.6,
+     "speed_mm_s": 2104,
+     "freq_khz": 104.2,
+     "pulse_ns": 250,
+     "interval_mm": 0.0157,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     47.76346421509694,
+     -4.736086160718459,
+     -21.044764626751302
+    ],
+    "srgb": [
+     0.3089595205103648,
+     0.4602392657353484,
+     0.5818164985825991
+    ],
+    "H_nm": 57.75082018117365,
+    "regime": "oxide_color",
+    "dE_to_target": 5.2
+   }
+  ],
+  "teal": [
+   {
+    "settings": {
+     "power_pct": 18.4,
+     "speed_mm_s": 115,
+     "freq_khz": 26.0,
+     "pulse_ns": 500,
+     "interval_mm": 0.0573,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     60.38878309317979,
+     -6.689531685519011,
+     -6.981883141112111
+    ],
+    "srgb": [
+     0.4923480031720902,
+     0.5869015222637344,
+     0.6177830162621047
+    ],
+    "H_nm": 71.01348319202809,
+    "regime": "oxide_color",
+    "dE_to_target": 7.61
+   },
+   {
+    "settings": {
+     "power_pct": 74.9,
+     "speed_mm_s": 1977,
+     "freq_khz": 59.0,
+     "pulse_ns": 500,
+     "interval_mm": 0.0146,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     60.60753228546359,
+     -6.633078039784332,
+     -6.631668124169385
+    ],
+    "srgb": [
+     0.4965366512752217,
+     0.588940462500038,
+     0.6176627449204638
+    ],
+    "H_nm": 72.643665854102,
+    "regime": "oxide_color",
+    "dE_to_target": 7.63
+   },
+   {
+    "settings": {
+     "power_pct": 22.3,
+     "speed_mm_s": 416,
+     "freq_khz": 16.2,
+     "pulse_ns": 500,
+     "interval_mm": 0.0112,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     60.16047630035369,
+     -6.712752906837025,
+     -7.320554146877038
+    ],
+    "srgb": [
+     0.4883795957155905,
+     0.5846952483326517,
+     0.6177268840301804
+    ],
+    "H_nm": 71.02566528393145,
+    "regime": "oxide_color",
+    "dE_to_target": 7.63
+   }
+  ],
+  "green": [
+   {
+    "settings": {
+     "power_pct": 30.8,
+     "speed_mm_s": 1295,
+     "freq_khz": 281.1,
+     "pulse_ns": 500,
+     "interval_mm": 0.0021,
+     "hatch_angle_deg": 0.0,
+     "passes": 3,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     54.146656428867274,
+     -16.001583598051177,
+     14.301533689450391
+    ],
+    "srgb": [
+     0.43191296985751204,
+     0.5357766999375858,
+     0.4090477600287066
+    ],
+    "H_nm": 303.57078967663807,
+    "regime": "oxide_color",
+    "dE_to_target": 7.41
+   },
+   {
+    "settings": {
+     "power_pct": 12.8,
+     "speed_mm_s": 126,
+     "freq_khz": 158.1,
+     "pulse_ns": 350,
+     "interval_mm": 0.0018,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     54.83569933750252,
+     -24.74845036961404,
+     24.8306044631267
+    ],
+    "srgb": [
+     0.398329161669346,
+     0.5560334618730615,
+     0.3413685925229839
+    ],
+    "H_nm": 180.79153148287446,
+    "regime": "oxide_color",
+    "dE_to_target": 7.65
+   },
+   {
+    "settings": {
+     "power_pct": 27.2,
+     "speed_mm_s": 749,
+     "freq_khz": 170.7,
+     "pulse_ns": 350,
+     "interval_mm": 0.0032,
+     "hatch_angle_deg": 0.0,
+     "passes": 3,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     52.683091989545936,
+     -17.12037525572975,
+     13.480441648823266
+    ],
+    "srgb": [
+     0.40611685739298853,
+     0.5230793266815175,
+     0.4003117549623185
+    ],
+    "H_nm": 308.9081131495911,
+    "regime": "oxide_color",
+    "dE_to_target": 8.88
+   }
+  ],
+  "yellow-2nd": [
+   {
+    "settings": {
+     "power_pct": 27.4,
+     "speed_mm_s": 1048,
+     "freq_khz": 545.3,
+     "pulse_ns": 250,
+     "interval_mm": 0.0057,
+     "hatch_angle_deg": 0.0,
+     "passes": 3,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     69.50818763651233,
+     -2.6676207292245104,
+     45.20261644221985
+    ],
+    "srgb": [
+     0.7476434859703478,
+     0.6625336426693346,
+     0.33664715747640084
+    ],
+    "H_nm": 101.88406390632309,
+    "regime": "oxide_color",
+    "dE_to_target": 3.61
+   },
+   {
+    "settings": {
+     "power_pct": 12.5,
+     "speed_mm_s": 491,
+     "freq_khz": 204.1,
+     "pulse_ns": 250,
+     "interval_mm": 0.0014,
+     "hatch_angle_deg": 0.0,
+     "passes": 3,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     70.11440802954314,
+     -3.7360832277568847,
+     38.651212583648196
+    ],
+    "srgb": [
+     0.7377415830468881,
+     0.6722086784881942,
+     0.3931182408135793
+    ],
+    "H_nm": 98.33564400978669,
+    "regime": "oxide_color",
+    "dE_to_target": 4.33
+   },
+   {
+    "settings": {
+     "power_pct": 42.3,
+     "speed_mm_s": 3337,
+     "freq_khz": 304.5,
+     "pulse_ns": 350,
+     "interval_mm": 0.0054,
+     "hatch_angle_deg": 0.0,
+     "passes": 3,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     67.61558188789773,
+     -3.6172977818127467,
+     46.714868962804
+    ],
+    "srgb": [
+     0.7224504597720901,
+     0.6446397785087168,
+     0.30544215423582854
+    ],
+    "H_nm": 106.80399496648373,
+    "regime": "oxide_color",
+    "dE_to_target": 4.91
+   }
+  ],
+  "black": [
+   {
+    "settings": {
+     "power_pct": 44.6,
+     "speed_mm_s": 130,
+     "freq_khz": 45.3,
+     "pulse_ns": 150,
+     "interval_mm": 0.0034,
+     "hatch_angle_deg": 0.0,
+     "passes": 2,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     38.655468587823954,
+     3.2241025804909933,
+     -7.653349295337581
+    ],
+    "srgb": [
+     0.35420913188930864,
+     0.3522881190940275,
+     0.40526118774403497
+    ],
+    "H_nm": 708.3790914742466,
+    "regime": "oxide_color",
+    "dE_to_target": 15.4
+   },
+   {
+    "settings": {
+     "power_pct": 27.6,
+     "speed_mm_s": 138,
+     "freq_khz": 58.4,
+     "pulse_ns": 150,
+     "interval_mm": 0.0011,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     38.49933418358781,
+     4.806932181873175,
+     -7.887431218777671
+    ],
+    "srgb": [
+     0.3628512266845243,
+     0.34752712638983935,
+     0.4053892942829311
+    ],
+    "H_nm": 691.3471462430472,
+    "regime": "oxide_color",
+    "dE_to_target": 15.55
+   },
+   {
+    "settings": {
+     "power_pct": 30.0,
+     "speed_mm_s": 117,
+     "freq_khz": 34.9,
+     "pulse_ns": 250,
+     "interval_mm": 0.0031,
+     "hatch_angle_deg": 0.0,
+     "passes": 3,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     38.801180994594745,
+     3.360588304634349,
+     -7.813383602217366
+    ],
+    "srgb": [
+     0.3559770412852124,
+     0.35341788069733804,
+     0.4076874700122982
+    ],
+    "H_nm": 706.7828897200956,
+    "regime": "oxide_color",
+    "dE_to_target": 15.57
+   }
+  ],
+  "silver": [
+   {
+    "settings": {
+     "power_pct": 10.5,
+     "speed_mm_s": 1447,
+     "freq_khz": 374.4,
+     "pulse_ns": 350,
+     "interval_mm": 0.0247,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     75.09088682001688,
+     0.7846963833385128,
+     6.114737639376674
+    ],
+    "srgb": [
+     0.750087914514804,
+     0.7214523049846976,
+     0.6812111476821469
+    ],
+    "H_nm": 0.21990518618825952,
+    "regime": "no_effect",
+    "dE_to_target": 4.03
+   },
+   {
+    "settings": {
+     "power_pct": 10.1,
+     "speed_mm_s": 2809,
+     "freq_khz": 510.6,
+     "pulse_ns": 350,
+     "interval_mm": 0.0039,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     75.09088682001688,
+     0.7846963833385128,
+     6.114737639376674
+    ],
+    "srgb": [
+     0.750087914514804,
+     0.7214523049846976,
+     0.6812111476821469
+    ],
+    "H_nm": 0.10201745848116024,
+    "regime": "no_effect",
+    "dE_to_target": 4.03
+   },
+   {
+    "settings": {
+     "power_pct": 11.8,
+     "speed_mm_s": 1580,
+     "freq_khz": 358.8,
+     "pulse_ns": 350,
+     "interval_mm": 0.0397,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     75.09088682001688,
+     0.7846963833385128,
+     6.114737639376674
+    ],
+    "srgb": [
+     0.750087914514804,
+     0.7214523049846976,
+     0.6812111476821469
+    ],
+    "H_nm": 0.29610534493028656,
+    "regime": "no_effect",
+    "dE_to_target": 4.03
+   }
+  ]
+ },
+ "creative": {
+  "angle_flip_dual_image": {
+   "base_settings": {
+    "power_pct": 38.5,
+    "speed_mm_s": 2576,
+    "freq_khz": 274.0,
+    "pulse_ns": 150,
+    "interval_mm": 0.0045,
+    "hatch_angle_deg": 0.0,
+    "passes": 3,
+    "defocus_mm": 0.0,
+    "hatch_angle2_deg": null
+   },
+   "srgb": [
+    0.7271008637530613,
+    0.5708733258366426,
+    0.13604583047912305
+   ],
+   "field_A": {
+    "power_pct": 38.5,
+    "speed_mm_s": 2576,
+    "freq_khz": 274.0,
+    "pulse_ns": 150,
+    "interval_mm": 0.0045,
+    "hatch_angle_deg": 0.0,
+    "passes": 3,
+    "defocus_mm": 0.0,
+    "hatch_angle2_deg": null
+   },
+   "field_B": {
+    "power_pct": 38.5,
+    "speed_mm_s": 2576,
+    "freq_khz": 274.0,
+    "pulse_ns": 150,
+    "interval_mm": 0.0045,
+    "hatch_angle_deg": 90.0,
+    "passes": 3,
+    "defocus_mm": 0.0,
+    "hatch_angle2_deg": null
+   },
+   "notes": "Mark image A with hatch angle 0 deg and image B interleaved at 90 deg, same parameters otherwise. Under diffuse light both fields show the same color; under directional light the hatch grating throws different spectral orders per azimuth, so rotating the part 90 deg swaps which image flashes. Keep interval <= 0.006 mm so the hatch acts as a grating."
+  },
+  "iridescent_gradient": {
+   "base_settings": {
+    "power_pct": 63.8,
+    "speed_mm_s": 663,
+    "freq_khz": 81.2,
+    "pulse_ns": 100,
+    "interval_mm": 0.0079,
+    "hatch_angle_deg": 0.0,
+    "passes": 1,
+    "defocus_mm": 0.0,
+    "hatch_angle2_deg": null
+   },
+   "power_ramp": [
+    {
+     "power_pct": 10.0,
+     "H_nm": 21.3,
+     "srgb": [
+      0.6641250305414655,
+      0.5258553811389489,
+      0.26975186011334434
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 12.5,
+     "H_nm": 30.5,
+     "srgb": [
+      0.5687205647551378,
+      0.3335187362939131,
+      0.1410619296671923
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 15.0,
+     "H_nm": 38.4,
+     "srgb": [
+      0.4310407597240072,
+      0.17844063829917844,
+      0.3637449858306053
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 17.5,
+     "H_nm": 44.9,
+     "srgb": [
+      0.3071703234009735,
+      0.25455189918617027,
+      0.47012569720909175
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 20.0,
+     "H_nm": 50.2,
+     "srgb": [
+      0.2647618790159468,
+      0.35981428317839836,
+      0.5252147731024812
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 22.5,
+     "H_nm": 54.6,
+     "srgb": [
+      0.294703934711835,
+      0.43008462859356184,
+      0.5563271298424081
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 25.0,
+     "H_nm": 58.4,
+     "srgb": [
+      0.34308068849495055,
+      0.4776196017043391,
+      0.5749686419496005
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 27.5,
+     "H_nm": 61.6,
+     "srgb": [
+      0.3886819858309715,
+      0.5116293048240964,
+      0.5865742442047
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 30.0,
+     "H_nm": 64.6,
+     "srgb": [
+      0.4283304877093024,
+      0.5374841387312345,
+      0.5938589433418354
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 32.5,
+     "H_nm": 67.5,
+     "srgb": [
+      0.4630344066139552,
+      0.5583036537873107,
+      0.5981550379931382
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 35.0,
+     "H_nm": 70.4,
+     "srgb": [
+      0.49419458871458416,
+      0.5758737910490476,
+      0.5999913195091083
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 37.5,
+     "H_nm": 73.3,
+     "srgb": [
+      0.5227780486561469,
+      0.5911459054544199,
+      0.5993546562113485
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 40.0,
+     "H_nm": 76.5,
+     "srgb": [
+      0.5492403419512151,
+      0.6045297375355977,
+      0.5958036889848849
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 42.5,
+     "H_nm": 79.9,
+     "srgb": [
+      0.5736528038834122,
+      0.6160832760128063,
+      0.5885010614575008
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 45.0,
+     "H_nm": 83.6,
+     "srgb": [
+      0.5958831591946828,
+      0.6256382034339102,
+      0.5761909874257231
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 47.5,
+     "H_nm": 87.6,
+     "srgb": [
+      0.6157712889007532,
+      0.6328674838726828,
+      0.5571417223282747
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 50.0,
+     "H_nm": 91.9,
+     "srgb": [
+      0.6332752490444284,
+      0.637289317545115,
+      0.5290909791514303
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 52.5,
+     "H_nm": 96.5,
+     "srgb": [
+      0.6485801705972933,
+      0.6382018616958504,
+      0.4892744956654009
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 55.0,
+     "H_nm": 101.4,
+     "srgb": [
+      0.6621510816262332,
+      0.6345575066153951,
+      0.43467056689981404
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 57.5,
+     "H_nm": 106.5,
+     "srgb": [
+      0.6746489123429905,
+      0.6248244521284703,
+      0.3626439148128849
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 60.0,
+     "H_nm": 111.9,
+     "srgb": [
+      0.6865422453444955,
+      0.606946121331739,
+      0.2724650200918073
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 62.5,
+     "H_nm": 117.4,
+     "srgb": [
+      0.697258062466103,
+      0.5785524105236497,
+      0.17170369060495647
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 65.0,
+     "H_nm": 123.2,
+     "srgb": [
+      0.7041277257906635,
+      0.5375132291810665,
+      0.1177495672589233
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 67.5,
+     "H_nm": 129.1,
+     "srgb": [
+      0.7031361267608417,
+      0.4826243538740796,
+      0.18822143897124952
+     ],
+     "regime": "oxide_color"
+    },
+    {
+     "power_pct": 70.0,
+     "H_nm": 135.1,
+     "srgb": [
+      0.6913243898875686,
+      0.414353782247057,
+      0.2851763386086414
+     ],
+     "regime": "oxide_color"
+    }
+   ],
+   "notes": "Use bitmap mode with 'adjust power by gray level': map the image gray ramp onto the power range below. Oxide thickness sweeps continuously through the first interference order, giving a smooth gold->purple->blue->cyan gradient instead of flat color fields."
+  },
+  "hidden_watermark": {
+   "background": {
+    "power_pct": 43.8,
+    "speed_mm_s": 747,
+    "freq_khz": 625.6,
+    "pulse_ns": 13,
+    "interval_mm": 0.0112,
+    "hatch_angle_deg": 0.0,
+    "passes": 2,
+    "defocus_mm": 0.0,
+    "hatch_angle2_deg": null
+   },
+   "watermark": {
+    "power_pct": 47.2,
+    "speed_mm_s": 164,
+    "freq_khz": 81.3,
+    "pulse_ns": 350,
+    "interval_mm": 0.0572,
+    "hatch_angle_deg": 0.0,
+    "passes": 1,
+    "defocus_mm": 0.0,
+    "hatch_angle2_deg": null
+   },
+   "srgb": [
+    0.7139193251789376,
+    0.5202893302823938,
+    0.18169568185417165
+   ],
+   "dE_at_normal": 0.37,
+   "dE_at_75deg": 7.51,
+   "notes": "Two parameter sets predicted to match under diffuse light viewed near-normal (dE00 below ~3) but to separate strongly at grazing angles: mark the logo background with set 1 and the watermark with set 2 - the mark appears only when the part is tilted."
+  },
+  "metallic_extremes": {
+   "super_black": {
+    "settings": {
+     "power_pct": 75.0,
+     "speed_mm_s": 2265,
+     "freq_khz": 2057.9,
+     "pulse_ns": 2,
+     "interval_mm": 0.0394,
+     "hatch_angle_deg": 0.0,
+     "passes": 3,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     21.386036930709587,
+     37.948335792820615,
+     -20.13177493940998
+    ],
+    "srgb": [
+     0.352401550117911,
+     0.08666626682563741,
+     0.320100151607486
+    ],
+    "regime": "oxide_color"
+   },
+   "mirror_bright": {
+    "settings": {
+     "power_pct": 64.3,
+     "speed_mm_s": 3385,
+     "freq_khz": 3795.0,
+     "pulse_ns": 2,
+     "interval_mm": 0.0098,
+     "hatch_angle_deg": 0.0,
+     "passes": 1,
+     "defocus_mm": 0.0,
+     "hatch_angle2_deg": null
+    },
+    "lab": [
+     54.11372994963246,
+     10.425510049582488,
+     32.49084449879335
+    ],
+    "srgb": [
+     0.6395233494135778,
+     0.47656563942517544,
+     0.2876149373931749
+    ],
+    "Ra_um": 0.23862378206845591
+   },
+   "notes": "Super-black: maximum absorbed dose + magnetite-rich surface (light-trapping); strongest contrast background. Mirror-bright: light remelt polish - high frequency, thin oxide, low roughness."
+  }
+ }
+}
