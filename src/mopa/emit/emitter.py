@@ -46,3 +46,17 @@ def build_panel(out_path, presets=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
     return out
+
+
+def build_compiler(out_path, presets=None, atlas=None):
+    data = build_data(presets)
+    html = (TPL / "compiler.html.tpl").read_text()
+    html = html.replace("/*__CSS__*/", (TPL / "panel.css").read_text())
+    html = html.replace("//__PHYSICS_JS__", (TPL / "physics.js").read_text())
+    html = html.replace("//__COMPILER_JS__", (TPL / "compiler.js").read_text())
+    html = html.replace('"__DATA__"', json.dumps(data, separators=(",", ":")))
+    html = html.replace('"__ATLAS__"', json.dumps(atlas or {}, separators=(",", ":")))
+    out = Path(out_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html)
+    return out
