@@ -1,0 +1,117 @@
+{
+ "provenance": "JPT YDFLP-E-60-M7-M-R manual Table 5 (cut-off) + Table 4 (max PRF); 500 ns row consistent with E2 2.0 mJ variant; verify against your source if colors at 13-30 ns disagree",
+ "waveforms": [
+  {
+   "tau_ns": 2,
+   "fmax_khz": 4000,
+   "f0_khz": 1950,
+   "E_max_mJ": 0.0308,
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 4,
+   "fmax_khz": 4000,
+   "f0_khz": 1350,
+   "E_max_mJ": 0.0444,
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 6,
+   "fmax_khz": 4000,
+   "f0_khz": 975,
+   "E_max_mJ": 0.0615,
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 9,
+   "fmax_khz": 4000,
+   "f0_khz": 600,
+   "E_max_mJ": 0.1,
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 13,
+   "fmax_khz": 3000,
+   "f0_khz": 412,
+   "E_max_mJ": 0.1456,
+   "confidence": "medium"
+  },
+  {
+   "tau_ns": 20,
+   "fmax_khz": 3000,
+   "f0_khz": 225,
+   "E_max_mJ": 0.2667,
+   "confidence": "medium"
+  },
+  {
+   "tau_ns": 30,
+   "fmax_khz": 3000,
+   "f0_khz": 187,
+   "E_max_mJ": 0.3209,
+   "confidence": "medium"
+  },
+  {
+   "tau_ns": 45,
+   "fmax_khz": 2000,
+   "f0_khz": 150,
+   "E_max_mJ": 0.4,
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 60,
+   "fmax_khz": 2000,
+   "f0_khz": 135,
+   "E_max_mJ": 0.4444,
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 80,
+   "fmax_khz": 2000,
+   "f0_khz": 112,
+   "E_max_mJ": 0.5357,
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 100,
+   "fmax_khz": 1000,
+   "f0_khz": 105,
+   "E_max_mJ": 0.5714,
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 150,
+   "fmax_khz": 1000,
+   "f0_khz": 57,
+   "E_max_mJ": 1.0526,
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 200,
+   "fmax_khz": 1000,
+   "f0_khz": 45,
+   "E_max_mJ": 1.3333,
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 250,
+   "fmax_khz": 900,
+   "f0_khz": 42,
+   "E_max_mJ": 1.4286,
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 350,
+   "fmax_khz": 600,
+   "f0_khz": 40,
+   "E_max_mJ": 1.5,
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 500,
+   "fmax_khz": 500,
+   "f0_khz": 30,
+   "E_max_mJ": 2.0,
+   "confidence": "high"
+  }
+ ]
+}
