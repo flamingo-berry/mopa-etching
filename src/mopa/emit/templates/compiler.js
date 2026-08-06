@@ -1,0 +1,860 @@
+/* MOPA Image Compiler. Uses PHY (physics engine factory), DATA (shared blob),
+ * ATLAS (settings + baked Labs at [0,45,60,75] deg). All client-side. */
+"use strict";
+const PHY_ENG = PHY(DATA);
+const $ = (id) => document.getElementById(id);
+const hex = (rgb) => "#" + rgb.map((x) => Math.round(255 * Math.min(Math.max(x, 0), 1)).toString(16).padStart(2, "0")).join("");
+const ATL_ANGLES = ATLAS.angles; // [0,45,60,75]
+
+// ------------------------------------------------ color helpers (sRGB <-> Lab, D65)
+function srgbToLab(r, g, b) {
+  const f = (x) => (x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+  const rl = f(r), gl = f(g), bl = f(b);
+  const X = 100 * (0.4124 * rl + 0.3576 * gl + 0.1805 * bl);
+  const Y = 100 * (0.2126 * rl + 0.7152 * gl + 0.0722 * bl);
+  const Z = 100 * (0.0193 * rl + 0.1192 * gl + 0.9505 * bl);
+  const wn = [95.047, 100.0, 108.883];
+  const ff = (t) => (t > 0.008856 ? Math.cbrt(t) : t * 7.787 + 16 / 116);
+  const fx = ff(X / wn[0]), fy = ff(Y / wn[1]), fz = ff(Z / wn[2]);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+const dE76 = (a, b) => {
+  const d0 = a[0] - b[0], d1 = a[1] - b[1], d2 = a[2] - b[2];
+  return Math.sqrt(d0 * d0 + d1 * d1 + d2 * d2);
+};
+
+// ------------------------------------------------ atlas access
+// entry i: settings + labs[angleIdx] = [L,a,b]; labs recomputable after calibration import
+const atlas = ATLAS.rows.map((r) => ({
+  settings: { power_pct: r[0], speed_mm_s: r[1], freq_khz: r[2], pulse_ns: r[3],
+    interval_mm: r[4], passes: r[5], hatch_angle_deg: 0, defocus_mm: 0, hatch_angle2_deg: null },
+  labs: [[r[6], r[7], r[8]], [r[9], r[10], r[11]], [r[12], r[13], r[14]], [r[15], r[16], r[17]]],
+}));
+let calib = Object.assign({}, DATA.calib_default);
+let calibCustom = false;
+
+function angIdx(deg) { return ATL_ANGLES.indexOf(deg); }
+
+async function recomputeAtlas() {
+  const busy = $("busy");
+  busy.style.display = "block";
+  for (let i = 0; i < atlas.length; i++) {
+    const p = PHY_ENG.predict(atlas[i].settings, state.material, calib, ATL_ANGLES, false);
+    atlas[i].labs = p.lab_d65;
+    if (i % 60 === 0) {
+      busy.value = (100 * i) / atlas.length;
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  busy.style.display = "none";
+}
+
+// ------------------------------------------------ state + inputs
+const state = {
+  material: "304",
+  imgs: { main: null, reveal: null, flip: null },   // {w,h,data:Uint8ClampedArray}
+  widthMm: 100, pitchMm: 0.2,
+  mode: "full",
+  K: 10, dither: true, angleOpt: false, flipOn: false,
+  baseColor: "#b03080", baseChan: "m", revealSrc: "chan", revealChan: "c",
+  revealAng: 60, encoder: "pairs", KL: 5,
+  iridChan: "lum",
+  result: null,   // {layers, gridW, gridH, previews, notes}
+};
+
+function loadImageInto(slot, file) {
+  const img = new Image();
+  img.onload = () => {
+    state.imgs[slot] = img;
+    if (slot === "main") $("drop-main").textContent = `${file.name} (${img.naturalWidth}×${img.naturalHeight})`;
+    if (slot === "reveal") $("drop-reveal").textContent = `reveal: ${file.name}`;
+    if (slot === "flip") $("drop-flip").textContent = `flip: ${file.name}`;
+    schedule();
+  };
+  img.src = URL.createObjectURL(file);
+}
+function wireDrop(dropId, fileId, slot) {
+  const d = $(dropId), f = $(fileId);
+  d.addEventListener("click", () => f.click());
+  d.addEventListener("dragover", (e) => e.preventDefault());
+  d.addEventListener("drop", (e) => {
+    e.preventDefault();
+    if (e.dataTransfer.files[0]) loadImageInto(slot, e.dataTransfer.files[0]);
+  });
+  f.addEventListener("change", () => f.files[0] && loadImageInto(slot, f.files[0]));
+}
+
+function sampleGrid(img, W, H) {
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const cx = cv.getContext("2d", { willReadFrequently: true });
+  cx.drawImage(img, 0, 0, W, H);
+  return cx.getImageData(0, 0, W, H).data;
+}
+function channelOf(data, i, chan) {
+  const r = data[4 * i] / 255, g = data[4 * i + 1] / 255, b = data[4 * i + 2] / 255;
+  if (chan === "lum") return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  if (chan === "c") return 1 - r;
+  if (chan === "m") return 1 - g;
+  return 1 - b; // "y"
+}
+
+// ------------------------------------------------ k-means (Lab, k-means++)
+function kmeansLab(labs, K, iters = 14) {
+  const n = labs.length;
+  const cents = [labs[Math.floor(n / 2)].slice()];
+  while (cents.length < K) {
+    let best = 0, bi = 0;
+    for (let i = 0; i < n; i += 7) {
+      let dmin = 1e9;
+      for (const c of cents) dmin = Math.min(dmin, dE76(labs[i], c));
+      if (dmin > best) { best = dmin; bi = i; }
+    }
+    cents.push(labs[bi].slice());
+  }
+  const assign = new Int32Array(n);
+  for (let it = 0; it < iters; it++) {
+    for (let i = 0; i < n; i++) {
+      let dmin = 1e9, a = 0;
+      for (let k = 0; k < cents.length; k++) {
+        const d = dE76(labs[i], cents[k]);
+        if (d < dmin) { dmin = d; a = k; }
+      }
+      assign[i] = a;
+    }
+    const sum = cents.map(() => [0, 0, 0, 0]);
+    for (let i = 0; i < n; i++) {
+      const s = sum[assign[i]];
+      s[0] += labs[i][0]; s[1] += labs[i][1]; s[2] += labs[i][2]; s[3]++;
+    }
+    for (let k = 0; k < cents.length; k++)
+      if (sum[k][3] > 0) cents[k] = [sum[k][0] / sum[k][3], sum[k][1] / sum[k][3], sum[k][2] / sum[k][3]];
+  }
+  return cents;
+}
+
+// ------------------------------------------------ palette matching
+function shiftOf(e, ai) { return PHY_ENG.deltaE00(e.labs[0], e.labs[ai]); }
+function bestAtlasEntry(targetLab, angleOpt) {
+  const ai = angIdx(60);
+  let best = null, bs = 1e9;
+  for (const e of atlas) {
+    let score = dE76(targetLab, e.labs[0]);
+    if (score > bs + 15) continue;
+    score = PHY_ENG.deltaE00(targetLab, e.labs[0]);
+    if (angleOpt) score -= 0.45 * shiftOf(e, ai);
+    if (score < bs) { bs = score; best = e; }
+  }
+  return best;
+}
+function labToSrgbArr(lab) { return PHY_ENG.labToSrgb(lab, "D65"); }
+
+// metamer pair near a target head-on Lab: match at 0, split at reveal angle.
+// Strict pass first; if the target sits in a sparse gamut region, retry with a
+// wider candidate radius and looser head-on match (the base image stays coherent
+// because all pixels of a tone move together).
+function pairSearch(targetLab0, revealAngleDeg) {
+  const ai = angIdx(revealAngleDeg);
+  for (const [radius, d0max, minSplit] of [[9, 3.5, 5], [16, 4.5, 5], [24, 5.5, 4]]) {
+    const cands = [];
+    for (const e of atlas) {
+      const d = dE76(targetLab0, e.labs[0]);
+      if (d < radius) cands.push([d, e]);
+    }
+    cands.sort((a, b) => a[0] - b[0]);
+    const pool = cands.slice(0, 110).map((x) => x[1]);
+    let best = null, bs = -1e9;
+    for (let i = 0; i < pool.length; i++) {
+      for (let j = i + 1; j < pool.length; j++) {
+        const d0 = PHY_ENG.deltaE00(pool[i].labs[0], pool[j].labs[0]);
+        if (d0 > d0max) continue;
+        const dr = PHY_ENG.deltaE00(pool[i].labs[ai], pool[j].labs[ai]);
+        if (dr < minSplit) continue;
+        const fit = 0.5 * (PHY_ENG.deltaE00(targetLab0, pool[i].labs[0])
+                         + PHY_ENG.deltaE00(targetLab0, pool[j].labs[0]));
+        const score = dr - 1.5 * d0 - 0.6 * fit;
+        if (score > bs) { bs = score; best = [pool[i], pool[j], d0, dr]; }
+      }
+    }
+    if (best) return best;
+  }
+  return null; // [alpha, beta, d0, dReveal] or null
+}
+
+// single-bitmap family search: power-only metamers within one family.
+// Long pulse widths are where power ramps self-intersect head-on (found at
+// 250-500 ns in the Python probe), so sampling is stratified toward them.
+async function familyScan(revealAngleDeg) {
+  const rng = (n) => Math.floor(Math.random() * n);
+  const powers = [];
+  for (let P = 12; P <= 78; P += 3) powers.push(P);
+  const longTau = atlas.filter((e) => e.settings.pulse_ns >= 150);
+  const midTau = atlas.filter((e) => e.settings.pulse_ns >= 45 && e.settings.pulse_ns < 150);
+  const pick = (t) => (t % 3 === 2 ? atlas[rng(atlas.length)]
+    : t % 3 === 1 && midTau.length ? midTau[rng(midTau.length)]
+    : longTau.length ? longTau[rng(longTau.length)] : atlas[rng(atlas.length)]);
+  let best = null, bs = -1e9;
+  const busy = $("busy");
+  busy.style.display = "block";
+  for (let t = 0; t < 48; t++) {
+    const fs = pick(t).settings;
+    const L0 = [], LR = [], ok = [];
+    for (const P of powers) {
+      const s = Object.assign({}, fs, { power_pct: P });
+      const p = PHY_ENG.predict(s, state.material, calib, [0, revealAngleDeg], false);
+      L0.push(p.lab_d65[0]); LR.push(p.lab_d65[1]); ok.push(p.regime === "oxide_color");
+    }
+    for (let i = 0; i < powers.length; i++) {
+      for (let j = i + 2; j < powers.length; j++) {
+        if (!(ok[i] && ok[j])) continue;
+        const d0 = PHY_ENG.deltaE00(L0[i], L0[j]);
+        if (d0 > 4) continue;
+        const dr = PHY_ENG.deltaE00(LR[i], LR[j]);
+        const score = dr - 2 * d0;
+        if (score > bs) {
+          bs = score;
+          best = { fs, Pa: powers[i], Pb: powers[j], d0, dr, powers, L0: L0.slice(), LR: LR.slice() };
+        }
+      }
+    }
+    busy.value = (100 * t) / 48;
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  busy.style.display = "none";
+  return best;
+}
+
+// ------------------------------------------------ encoders
+function gridDims() {
+  const img = state.imgs.main;
+  const W = Math.max(8, Math.round(state.widthMm / state.pitchMm));
+  const H = Math.max(8, Math.round(W * img.naturalHeight / img.naturalWidth));
+  const cap = 620;
+  const sc = Math.min(1, cap / Math.max(W, H));
+  return [Math.round(W * sc), Math.round(H * sc)];
+}
+
+function encodeFull() {
+  const [W, H] = gridDims();
+  const data = sampleGrid(state.imgs.main, W, H);
+  const n = W * H;
+  const labs = new Array(n);
+  for (let i = 0; i < n; i++)
+    labs[i] = srgbToLab(data[4 * i] / 255, data[4 * i + 1] / 255, data[4 * i + 2] / 255);
+  const cents = kmeansLab(labs, state.K);
+  const seen = new Map();
+  const palette = [];
+  for (const c of cents) {
+    const e = bestAtlasEntry(c, state.angleOpt);
+    const key = JSON.stringify(e.settings);
+    if (!seen.has(key)) {
+      seen.set(key, palette.length);
+      palette.push({ entry: e, requested: c,
+        dE: PHY_ENG.deltaE00(c, e.labs[0]).toFixed(1) });
+    }
+  }
+  // assignment with optional Floyd-Steinberg in Lab
+  const assign = new Int32Array(n);
+  const work = labs.map((l) => l.slice());
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      let bi = 0, bd = 1e9;
+      for (let k = 0; k < palette.length; k++) {
+        const d = dE76(work[i], palette[k].entry.labs[0]);
+        if (d < bd) { bd = d; bi = k; }
+      }
+      assign[i] = bi;
+      if (state.dither) {
+        const pl = palette[bi].entry.labs[0];
+        const err = [work[i][0] - pl[0], work[i][1] - pl[1], work[i][2] - pl[2]];
+        const push = (xx, yy, f) => {
+          if (xx < 0 || xx >= W || yy >= H) return;
+          const j = yy * W + xx;
+          work[j][0] += err[0] * f; work[j][1] += err[1] * f; work[j][2] += err[2] * f;
+        };
+        push(x + 1, y, 7 / 16); push(x - 1, y + 1, 3 / 16);
+        push(x, y + 1, 5 / 16); push(x + 1, y + 1, 1 / 16);
+      }
+    }
+  }
+  // optional two-image azimuth flip: checkerboard interleave second image
+  let layers, notes = [];
+  if (state.flipOn && state.imgs.flip) {
+    const dataB = sampleGrid(state.imgs.flip, W, H);
+    const labsB = new Array(n);
+    for (let i = 0; i < n; i++)
+      labsB[i] = srgbToLab(dataB[4 * i] / 255, dataB[4 * i + 1] / 255, dataB[4 * i + 2] / 255);
+    const assignB = new Int32Array(n);
+    for (let i = 0; i < n; i++) {
+      let bi = 0, bd = 1e9;
+      for (let k = 0; k < palette.length; k++) {
+        const d = dE76(labsB[i], palette[k].entry.labs[0]);
+        if (d < bd) { bd = d; bi = k; }
+      }
+      assignB[i] = bi;
+    }
+    layers = [];
+    for (let f = 0; f < 2; f++) {
+      for (let k = 0; k < palette.length; k++) {
+        const mask = new Uint8Array(n);
+        let cnt = 0;
+        for (let i = 0; i < n; i++) {
+          const cell = ((i % W) + Math.floor(i / W)) % 2;
+          const src = f === 0 ? assign : assignB;
+          if (cell === f && src[i] === k) { mask[i] = 1; cnt++; }
+        }
+        if (!cnt) continue;
+        const st = Object.assign({}, palette[k].entry.settings,
+          { hatch_angle_deg: f === 0 ? 0 : 90,
+            interval_mm: Math.min(palette[k].entry.settings.interval_mm, 0.004) });
+        layers.push({ name: `${f === 0 ? "A" : "B"}-${k}`, settings: st, mask,
+          srgb0: labToSrgbArr(palette[k].entry.labs[0]), pal: k });
+      }
+    }
+    notes.push("azimuth flip: image A on even checkerboard cells (hatch 0 deg), image B on odd cells (hatch 90 deg), fine interval forced - experimental, grating-dependent");
+  } else {
+    layers = palette.map((p, k) => {
+      const mask = new Uint8Array(n);
+      let cnt = 0;
+      for (let i = 0; i < n; i++) if (assign[i] === k) { mask[i] = 1; cnt++; }
+      return { name: `color-${k}`, settings: p.entry.settings, mask,
+        srgb0: labToSrgbArr(p.entry.labs[0]), pal: k, count: cnt };
+    }).filter((l) => l.count > 0);
+  }
+  // previews
+  const ai60 = angIdx(60);
+  const pv = {
+    original: (i) => [data[4 * i] / 255, data[4 * i + 1] / 255, data[4 * i + 2] / 255],
+    head_on: (i) => labToSrgbArr(palette[assign[i]].entry.labs[0]),
+    tilted_60: (i) => labToSrgbArr(palette[assign[i]].entry.labs[ai60]),
+  };
+  return { W, H, layers, palette, previews: pv, notes,
+    previewOrder: ["original", "head_on", "tilted_60"] };
+}
+
+function encodeDualPairs() {
+  const [W, H] = gridDims();
+  const data = sampleGrid(state.imgs.main, W, H);
+  const n = W * H;
+  const A = new Float32Array(n);
+  for (let i = 0; i < n; i++) A[i] = channelOf(data, i, state.baseChan);
+  let B = new Float32Array(n);
+  if (state.revealSrc === "image" && state.imgs.reveal) {
+    const dr = sampleGrid(state.imgs.reveal, W, H);
+    for (let i = 0; i < n; i++) B[i] = channelOf(dr, i, "lum");
+  } else {
+    for (let i = 0; i < n; i++) B[i] = channelOf(data, i, state.revealChan);
+  }
+  // base tone targets: steel gray -> base color, KL levels (level 0 = unmarked)
+  const bc = state.baseColor;
+  let bl = srgbToLab(parseInt(bc.slice(1, 3), 16) / 255,
+    parseInt(bc.slice(3, 5), 16) / 255, parseInt(bc.slice(5, 7), 16) / 255);
+  // clamp chroma toward the achievable oxide gamut (screen colors overshoot steel)
+  const C = Math.hypot(bl[1], bl[2]);
+  if (C > 38) { const s = 38 / C; bl = [bl[0], bl[1] * s, bl[2] * s]; }
+  const steel = [76, 0.5, 4];
+  const KL = state.KL;
+  const tones = [];
+  const notes = [];
+  for (let l = 1; l <= KL; l++) {
+    const t = l / KL;
+    const target = [steel[0] + t * (bl[0] - steel[0]), t * bl[1], steel[2] + t * (bl[2] - steel[2])];
+    const pair = pairSearch(target, state.revealAng);
+    if (pair) {
+      tones.push({ target, alpha: pair[0], beta: pair[1], d0: pair[2], dr: pair[3] });
+    } else {
+      const e = bestAtlasEntry(target, false);
+      tones.push({ target, alpha: e, beta: e, d0: 0, dr: 0 });
+      notes.push(`tone ${l}: no metamer pair found - reveal disabled at this tone`);
+    }
+  }
+  // per-pixel: dithered tone level from A; variant from B
+  const levelIdx = new Int32Array(n);
+  const errA = Float32Array.from(A);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const l = Math.round(errA[i] * KL);
+      const li = Math.min(Math.max(l, 0), KL);
+      levelIdx[i] = li;
+      const err = errA[i] - li / KL;
+      const push = (xx, yy, f) => {
+        if (xx < 0 || xx >= W || yy >= H) return;
+        errA[yy * W + xx] += err * f;
+      };
+      push(x + 1, y, 7 / 16); push(x - 1, y + 1, 3 / 16);
+      push(x, y + 1, 5 / 16); push(x + 1, y + 1, 1 / 16);
+    }
+  }
+  const layers = [];
+  for (let l = 1; l <= KL; l++) {
+    const tone = tones[l - 1];
+    for (const v of ["alpha", "beta"]) {
+      const mask = new Uint8Array(n);
+      let cnt = 0;
+      for (let i = 0; i < n; i++) {
+        if (levelIdx[i] !== l) continue;
+        const isBeta = B[i] > 0.5;
+        if ((v === "beta") === isBeta) { mask[i] = 1; cnt++; }
+      }
+      if (!cnt) continue;
+      if (v === "beta" && tone.alpha === tone.beta) continue;
+      layers.push({ name: `tone${l}-${v === "alpha" ? "a" : "b"}`,
+        settings: tone[v].settings, mask,
+        srgb0: labToSrgbArr(tone[v].labs[0]), pal: l - 1, pair: v, tone });
+    }
+  }
+  const ar = angIdx(state.revealAng);
+  const toneOf = (i) => tones[Math.max(levelIdx[i] - 1, 0)];
+  const pv = {
+    original: (i) => [data[4 * i] / 255, data[4 * i + 1] / 255, data[4 * i + 2] / 255],
+    head_on: (i) => {
+      if (levelIdx[i] === 0) return labToSrgbArr(steel);
+      const t = toneOf(i);
+      return labToSrgbArr((B[i] > 0.5 ? t.beta : t.alpha).labs[0]);
+    },
+  };
+  pv[`tilted_${state.revealAng}`] = (i) => {
+    if (levelIdx[i] === 0) return labToSrgbArr(steel);
+    const t = toneOf(i);
+    return labToSrgbArr((B[i] > 0.5 ? t.beta : t.alpha).labs[ar]);
+  };
+  return { W, H, layers, palette: tones.map((t) => ({ entry: t.alpha,
+    requested: t.target, dE: PHY_ENG.deltaE00(t.target, t.alpha.labs[0]).toFixed(1),
+    pairInfo: t })), previews: pv, notes,
+    previewOrder: ["original", "head_on", `tilted_${state.revealAng}`] };
+}
+
+async function encodeDualSingle() {
+  const [W, H] = gridDims();
+  const data = sampleGrid(state.imgs.main, W, H);
+  const n = W * H;
+  const A = new Float32Array(n), B = new Float32Array(n);
+  for (let i = 0; i < n; i++) A[i] = channelOf(data, i, state.baseChan);
+  if (state.revealSrc === "image" && state.imgs.reveal) {
+    const dr = sampleGrid(state.imgs.reveal, W, H);
+    for (let i = 0; i < n; i++) B[i] = channelOf(dr, i, "lum");
+  } else {
+    for (let i = 0; i < n; i++) B[i] = channelOf(data, i, state.revealChan);
+  }
+  const fam = await familyScan(state.revealAng);
+  const notes = [];
+  if (!fam || fam.dr < 5) {
+    notes.push("no usable power-metamer family found with the current calibration - try the paired-layers encoder instead");
+  }
+  const Pmin = 12, Pmax = 78;
+  // ramp LUT at 1% steps for previews
+  const lut0 = [], lutR = [];
+  for (let P = Pmin; P <= Pmax; P++) {
+    const idx = fam.powers.findIndex((q) => q >= P);
+    const i2 = Math.min(Math.max(idx, 1), fam.powers.length - 1);
+    const t = (P - fam.powers[i2 - 1]) / (fam.powers[i2] - fam.powers[i2 - 1]);
+    const mix = (a, b) => a.map((x, k) => x + t * (b[k] - x));
+    lut0.push(mix(fam.L0[i2 - 1], fam.L0[i2]));
+    lutR.push(mix(fam.LR[i2 - 1], fam.LR[i2]));
+  }
+  const gray = new Float32Array(n); // power per pixel
+  const win = 5; // percent window around metamer powers
+  const inWin = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    let P = Pmin + A[i] * (Pmax - Pmin);
+    const dA = Math.abs(P - fam.Pa), dB = Math.abs(P - fam.Pb);
+    if (Math.min(dA, dB) < win) {
+      P = B[i] > 0.5 ? fam.Pb : fam.Pa;
+      inWin[i] = 1;
+    }
+    gray[i] = P;
+  }
+  const layers = [{
+    name: "grayscale", settings: Object.assign({}, fam.fs, { power_pct: Pmax }),
+    gray, grayMin: Pmin, grayMax: Pmax, isGray: true,
+    srgb0: labToSrgbArr(lut0[Math.floor(lut0.length / 2)]),
+  }];
+  notes.push(`single-bitmap family: ${fam.fs.pulse_ns} ns, ${fam.fs.freq_khz} kHz, ${fam.fs.speed_mm_s} mm/s, interval ${fam.fs.interval_mm} mm; metamer powers ${fam.Pa}% / ${fam.Pb}% (dE0=${fam.d0.toFixed(1)}, dE${state.revealAng}=${fam.dr.toFixed(1)}). LightBurn: image mode = Grayscale, min power ${Pmin}%, max power ${Pmax}%. The reveal only operates in tones near the metamer band (hatched in preview).`);
+  const lu = (P, lut) => lut[Math.min(Math.max(Math.round(P - Pmin), 0), lut.length - 1)];
+  const pv = {
+    original: (i) => [data[4 * i] / 255, data[4 * i + 1] / 255, data[4 * i + 2] / 255],
+    head_on: (i) => labToSrgbArr(lu(gray[i], lut0)),
+  };
+  pv[`tilted_${state.revealAng}`] = (i) => labToSrgbArr(lu(gray[i], lutR));
+  pv["reveal_zone"] = (i) => inWin[i] ? [1, 0.3, 0.3] : labToSrgbArr(lu(gray[i], lut0)).map((x) => x * 0.4);
+  return { W, H, layers, palette: [], previews: pv, notes,
+    previewOrder: ["original", "head_on", `tilted_${state.revealAng}`, "reveal_zone"] };
+}
+
+async function encodeIridescent() {
+  const [W, H] = gridDims();
+  const data = sampleGrid(state.imgs.main, W, H);
+  const n = W * H;
+  // use the baked gradient preset family if available, else scan
+  let fs, ramp = null;
+  const g = DATA.presets && DATA.presets.creative && DATA.presets.creative.iridescent_gradient;
+  if (g) { fs = g.base_settings; }
+  else { fs = atlas[0].settings; }
+  const Pmin = 10, Pmax = 78;
+  const powers = [], L0 = [], LR = [];
+  for (let P = Pmin; P <= Pmax; P += 2) {
+    const p = PHY_ENG.predict(Object.assign({}, fs, { power_pct: P }),
+      state.material, calib, [0, 60], false);
+    powers.push(P); L0.push(p.lab_d65[0]); LR.push(p.lab_d65[1]);
+  }
+  const gray = new Float32Array(n);
+  for (let i = 0; i < n; i++)
+    gray[i] = Pmin + channelOf(data, i, state.iridChan) * (Pmax - Pmin);
+  const lu = (P, lut) => {
+    const idx = Math.min(Math.max(Math.round((P - Pmin) / 2), 0), lut.length - 1);
+    return lut[idx];
+  };
+  const layers = [{ name: "iridescent", settings: Object.assign({}, fs, { power_pct: Pmax }),
+    gray, grayMin: Pmin, grayMax: Pmax, isGray: true,
+    srgb0: labToSrgbArr(L0[Math.floor(L0.length / 2)]) }];
+  const pv = {
+    original: (i) => [data[4 * i] / 255, data[4 * i + 1] / 255, data[4 * i + 2] / 255],
+    head_on: (i) => labToSrgbArr(lu(gray[i], L0)),
+    tilted_60: (i) => labToSrgbArr(lu(gray[i], LR)),
+  };
+  return { W, H, layers, palette: [],
+    notes: [`iridescent ramp family: ${fs.pulse_ns} ns, ${fs.freq_khz} kHz, ${fs.speed_mm_s} mm/s, interval ${fs.interval_mm} mm; LightBurn image mode = Grayscale, min power ${Pmin}%, max power ${Pmax}%`],
+    previews: pv, previewOrder: ["original", "head_on", "tilted_60"] };
+}
+
+// ------------------------------------------------ rendering
+function renderResult(res) {
+  state.result = res;
+  const pvHost = $("previews");
+  pvHost.innerHTML = "";
+  for (const key of res.previewOrder) {
+    const fn = res.previews[key];
+    const cv = document.createElement("canvas");
+    cv.width = res.W; cv.height = res.H;
+    const cx = cv.getContext("2d");
+    const im = cx.createImageData(res.W, res.H);
+    for (let i = 0; i < res.W * res.H; i++) {
+      const rgb = fn(i);
+      im.data[4 * i] = 255 * rgb[0]; im.data[4 * i + 1] = 255 * rgb[1];
+      im.data[4 * i + 2] = 255 * rgb[2]; im.data[4 * i + 3] = 255;
+    }
+    cx.putImageData(im, 0, 0);
+    const d = document.createElement("div");
+    d.className = "pv";
+    d.appendChild(cv);
+    const cap = document.createElement("div");
+    cap.className = "cap";
+    cap.textContent = key.replace(/_/g, " ");
+    d.appendChild(cap);
+    pvHost.appendChild(d);
+  }
+  const pal = $("palette");
+  pal.innerHTML = "";
+  for (const l of res.layers) {
+    const row = document.createElement("div");
+    row.className = "palrow";
+    const st = l.settings;
+    const cnt = l.isGray ? "grayscale" : `${l.mask.reduce((a, b) => a + b, 0)} px`;
+    row.innerHTML =
+      `<b>${l.name}</b><div class="chip" style="background:${hex(l.srgb0)}"></div>` +
+      `<span class="set">${st.power_pct}% · ${st.speed_mm_s} mm/s · ${st.freq_khz} kHz · ` +
+      `${PHY_ENG.snapPulse(st.pulse_ns)} ns · ${st.interval_mm} mm · ∠${st.hatch_angle_deg || 0}° · ×${st.passes}</span>` +
+      `<span class="set">${cnt}</span>`;
+    pal.appendChild(row);
+  }
+  $("mode-status").textContent = (res.notes || []).join("  •  ");
+}
+
+// ------------------------------------------------ export: PNG masks, ZIP, lbrn2
+function maskToCanvas(l, W, H) {
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const cx = cv.getContext("2d");
+  const im = cx.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) {
+    let v;
+    if (l.isGray) {
+      // grayscale power map: darker = less power? LightBurn grayscale: black = max power
+      // convention chosen: black (0) = max power, white = min power; noted in README
+      v = 255 * (1 - (l.gray[i] - l.grayMin) / (l.grayMax - l.grayMin));
+    } else {
+      v = l.mask[i] ? 0 : 255; // black = mark
+    }
+    im.data[4 * i] = im.data[4 * i + 1] = im.data[4 * i + 2] = v;
+    im.data[4 * i + 3] = 255;
+  }
+  cx.putImageData(im, 0, 0);
+  return cv;
+}
+function canvasPngBytes(cv) {
+  const b64 = cv.toDataURL("image/png").split(",")[1];
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+// minimal STORE zip
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function zipStore(files) { // files: [{name, bytes}]
+  const enc = new TextEncoder();
+  const parts = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const nameB = enc.encode(f.name);
+    const crc = crc32(f.bytes);
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true);
+    head.setUint16(4, 20, true);
+    head.setUint32(14, crc, true);
+    head.setUint32(18, f.bytes.length, true);
+    head.setUint32(22, f.bytes.length, true);
+    head.setUint16(26, nameB.length, true);
+    parts.push(new Uint8Array(head.buffer), nameB, f.bytes);
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true);
+    cd.setUint16(6, 20, true);
+    cd.setUint32(16, crc, true);
+    cd.setUint32(20, f.bytes.length, true);
+    cd.setUint32(24, f.bytes.length, true);
+    cd.setUint16(28, nameB.length, true);
+    cd.setUint32(42, offset, true);
+    central.push(new Uint8Array(cd.buffer), nameB);
+    offset += 30 + nameB.length + f.bytes.length;
+  }
+  let cdSize = 0;
+  for (const c of central) cdSize += c.length;
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true);
+  end.setUint32(16, offset, true);
+  const blobs = parts.concat(central, [new Uint8Array(end.buffer)]);
+  return new Blob(blobs, { type: "application/zip" });
+}
+
+function lbrn2Text(res) {
+  const wMm = state.widthMm;
+  const hMm = wMm * res.H / res.W;
+  const xml = [];
+  xml.push('<?xml version="1.0" encoding="UTF-8"?>');
+  xml.push('<LightBurnProject AppVersion="1.2.04" FormatVersion="1" MaterialHeight="0" MirrorX="False" MirrorY="False">');
+  res.layers.forEach((l, i) => {
+    const st = l.settings;
+    xml.push(`    <CutSetting type="Image">`);
+    xml.push(`        <index Value="${i}"/>`);
+    xml.push(`        <name Value="${l.name}"/>`);
+    xml.push(`        <maxPower Value="${st.power_pct}"/>`);
+    xml.push(`        <minPower Value="${l.isGray ? l.grayMin : st.power_pct}"/>`);
+    xml.push(`        <speed Value="${st.speed_mm_s}"/>`);
+    xml.push(`        <frequency Value="${Math.round(st.freq_khz * 1000)}"/>`);
+    xml.push(`        <QPulseWidth Value="${PHY_ENG.snapPulse(st.pulse_ns)}"/>`);
+    xml.push(`        <interval Value="${st.interval_mm}"/>`);
+    xml.push(`        <angle Value="${st.hatch_angle_deg || 0}"/>`);
+    xml.push(`        <numPasses Value="${st.passes}"/>`);
+    xml.push(`        <ditherMode Value="${l.isGray ? "grayscale" : "none"}"/>`);
+    xml.push(`        <priority Value="${i}"/>`);
+    xml.push(`    </CutSetting>`);
+  });
+  res.layers.forEach((l, i) => {
+    const cv = maskToCanvas(l, res.W, res.H);
+    const b64 = cv.toDataURL("image/png").split(",")[1];
+    const sx = wMm / res.W, sy = hMm / res.H;
+    xml.push(`    <Shape Type="Bitmap" CutIndex="${i}" W="${res.W}" H="${res.H}" Gamma="1" Contrast="0" Brightness="0" EnhanceAmount="0" Data="${b64}">`);
+    xml.push(`        <XForm>${sx} 0 0 ${sy} ${(87.5 - wMm / 2).toFixed(3)} ${(87.5 - hMm / 2).toFixed(3)}</XForm>`);
+    xml.push(`    </Shape>`);
+  });
+  xml.push('</LightBurnProject>');
+  return xml.join("\n");
+}
+
+function settingsCsv(res) {
+  const rows = ["layer,order,file,mode,power_pct,min_power_pct,speed_mm_s,freq_khz,qpulse_ns,interval_mm,scan_angle_deg,passes,predicted_hex_head_on"];
+  res.layers.forEach((l, i) => {
+    const st = l.settings;
+    rows.push([l.name, i, `${l.name}.png`, l.isGray ? "image-grayscale" : "image-threshold",
+      st.power_pct, l.isGray ? l.grayMin : st.power_pct, st.speed_mm_s, st.freq_khz,
+      PHY_ENG.snapPulse(st.pulse_ns), st.interval_mm, st.hatch_angle_deg || 0,
+      st.passes, hex(l.srgb0)].join(","));
+  });
+  return rows.join("\n");
+}
+function readmeText(res) {
+  const wMm = state.widthMm, hMm = (wMm * res.H / res.W).toFixed(1);
+  return [
+    "MOPA Image Compiler output - OmTech LYF-60W, stainless steel",
+    "",
+    `Physical size: ${wMm} x ${hMm} mm at ${state.pitchMm} mm/pixel (${res.W} x ${res.H} px).`,
+    "",
+    "OPTION A - open project.lbrn2 directly in LightBurn (EXPERIMENTAL).",
+    "  Reconstructed from the manufacturer colour-card file format. Verify every",
+    "  layer's settings against settings.csv before running. If it fails to open",
+    "  or layers look wrong, use option B.",
+    "",
+    "OPTION B - manual import (always works):",
+    "  1. Drag each PNG mask into LightBurn; place all at the same position/size",
+    `     (${wMm} x ${hMm} mm).`,
+    "  2. Assign each image its own layer; set the layer to Image mode.",
+    "  3. For *-threshold layers: Image Mode = Threshold. Black pixels mark.",
+    "  4. For *-grayscale layers: Image Mode = Grayscale; set Min Power and Max",
+    "     Power from settings.csv (black = max power).",
+    "  5. Copy power/speed/frequency/Q-pulse/interval/scan-angle/passes for each",
+    "     layer from settings.csv.",
+    "  6. Mark layers in the CSV order. Focus once; do not refocus between layers.",
+    "",
+    "Notes:",
+    ...(res.notes || []).map((x) => "  - " + x),
+    "",
+    "Predictions are hypotheses from a physical model. Run the explorer's",
+    "colour-card calibration and re-export for better absolute color.",
+  ].join("\n");
+}
+
+function download(name, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+}
+function exportZip() {
+  const res = state.result;
+  if (!res) return;
+  const enc = new TextEncoder();
+  const files = [];
+  res.layers.forEach((l) => {
+    files.push({ name: `${l.name}.png`, bytes: canvasPngBytes(maskToCanvas(l, res.W, res.H)) });
+  });
+  files.push({ name: "settings.csv", bytes: enc.encode(settingsCsv(res)) });
+  files.push({ name: "README.txt", bytes: enc.encode(readmeText(res)) });
+  files.push({ name: "project.lbrn2", bytes: enc.encode(lbrn2Text(res)) });
+  // previews
+  for (const key of res.previewOrder) {
+    const cv = document.createElement("canvas");
+    cv.width = res.W; cv.height = res.H;
+    const cx = cv.getContext("2d");
+    const im = cx.createImageData(res.W, res.H);
+    for (let i = 0; i < res.W * res.H; i++) {
+      const rgb = res.previews[key](i);
+      im.data[4 * i] = 255 * rgb[0]; im.data[4 * i + 1] = 255 * rgb[1];
+      im.data[4 * i + 2] = 255 * rgb[2]; im.data[4 * i + 3] = 255;
+    }
+    cx.putImageData(im, 0, 0);
+    files.push({ name: `preview_${key}.png`, bytes: canvasPngBytes(cv) });
+  }
+  download("mopa_image_layers.zip", zipStore(files));
+  $("export-status").textContent = `ZIP: ${res.layers.length} masks + settings.csv + README + lbrn2 + previews`;
+}
+function exportLbrn2() {
+  const res = state.result;
+  if (!res) return;
+  download("mopa_image.lbrn2", new Blob([lbrn2Text(res)], { type: "application/xml" }));
+  $("export-status").textContent = "lbrn2 downloaded - experimental; verify against settings.csv (also inside the ZIP)";
+}
+
+// ------------------------------------------------ pipeline driver
+let pending = null;
+function schedule() {
+  clearTimeout(pending);
+  pending = setTimeout(run, 200);
+}
+let running = false;
+async function run() {
+  if (!state.imgs.main || running) return;
+  running = true;
+  $("mode-status").textContent = "computing…";
+  try {
+    const [W, H] = gridDims();
+    $("grid-info").textContent =
+      `grid ${W} × ${H} px → ${(W * state.pitchMm).toFixed(0)} × ${(H * state.pitchMm).toFixed(0)} mm (field limit 175 × 175)`;
+    let res;
+    if (state.mode === "full") res = encodeFull();
+    else if (state.mode === "dual")
+      res = state.encoderMode === "single" || state.encoder === "single"
+        ? await encodeDualSingle() : encodeDualPairs();
+    else res = await encodeIridescent();
+    renderResult(res);
+  } catch (err) {
+    $("mode-status").textContent = "error: " + err.message;
+    console.error(err);
+  }
+  running = false;
+}
+
+// ------------------------------------------------ wiring
+function wire() {
+  wireDrop("drop-main", "file-main", "main");
+  wireDrop("drop-reveal", "file-reveal", "reveal");
+  wireDrop("drop-flip", "file-flip", "flip");
+  $("material").addEventListener("change", async (e) => {
+    state.material = e.target.value;
+    if (calibCustom) await recomputeAtlas();
+    schedule();
+  });
+  const num = (id, key, lo, hi, isInt) => {
+    $(id).addEventListener("change", () => {
+      const v = parseFloat($(id).value);
+      if (Number.isFinite(v)) state[key] = Math.min(Math.max(isInt ? Math.round(v) : v, lo), hi);
+      $(id).value = state[key];
+      schedule();
+    });
+  };
+  num("width-mm", "widthMm", 5, 175, false);
+  num("pitch-mm", "pitchMm", 0.05, 1.0, false);
+  num("kcolors", "K", 2, 16, true);
+  num("klevels", "KL", 2, 8, true);
+  document.querySelectorAll('input[name="mode"]').forEach((r) =>
+    r.addEventListener("change", () => {
+      state.mode = r.value;
+      $("box-full").style.display = r.value === "full" ? "" : "none";
+      $("box-dual").style.display = r.value === "dual" ? "" : "none";
+      $("box-irid").style.display = r.value === "irid" ? "" : "none";
+      schedule();
+    }));
+  document.querySelectorAll('input[name="encoder"]').forEach((r) =>
+    r.addEventListener("change", () => { state.encoder = r.value; schedule(); }));
+  $("dither").addEventListener("change", (e) => { state.dither = e.target.checked; schedule(); });
+  $("angleopt").addEventListener("change", (e) => { state.angleOpt = e.target.checked; schedule(); });
+  $("flip").addEventListener("change", (e) => {
+    state.flipOn = e.target.checked;
+    $("drop-flip").style.display = e.target.checked ? "" : "none";
+    schedule();
+  });
+  $("basecolor").addEventListener("change", (e) => { state.baseColor = e.target.value; schedule(); });
+  $("basechan").addEventListener("change", (e) => { state.baseChan = e.target.value; schedule(); });
+  $("revealsrc").addEventListener("change", (e) => {
+    state.revealSrc = e.target.value;
+    $("drop-reveal").style.display = e.target.value === "image" ? "" : "none";
+    $("revealchan").style.display = e.target.value === "chan" ? "" : "none";
+    schedule();
+  });
+  $("revealchan").addEventListener("change", (e) => { state.revealChan = e.target.value; schedule(); });
+  $("revealang").addEventListener("change", (e) => { state.revealAng = +e.target.value; schedule(); });
+  $("iridchan").addEventListener("change", (e) => { state.iridChan = e.target.value; schedule(); });
+  $("calib-import").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    f.text().then(async (t) => {
+      const j = JSON.parse(t);
+      calib = Object.assign({}, DATA.calib_default, j.calib || j);
+      calibCustom = true;
+      $("calib-status").textContent = "custom calibration active - recomputing atlas…";
+      await recomputeAtlas();
+      $("calib-status").textContent = "custom calibration active";
+      schedule();
+    });
+  });
+  $("dl-zip").addEventListener("click", exportZip);
+  $("dl-lbrn2").addEventListener("click", exportLbrn2);
+}
+wire();
