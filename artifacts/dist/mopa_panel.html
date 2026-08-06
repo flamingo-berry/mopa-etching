@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOPA Laser Hypothesizer — OmTech LYF-60W · stainless steel</title>
+<style>:root {
+  --bg: #14161a; --surface: #1c1f25; --surface2: #23272f; --border: #333a45;
+  --ink: #e8eaed; --ink2: #a8b0bb; --ink3: #6d7684;
+  --accent: #6ea8dc; --warn: #d9a441; --err: #d96a5a; --ok: #7bb672;
+  --radius: 8px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px;
+  padding: 4px 2px 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+header h1 { font-size: 19px; margin: 0; font-weight: 650; }
+header .sub { color: var(--ink2); font-size: 12.5px; }
+header .spacer { flex: 1; }
+.toggles { display: flex; gap: 10px; align-items: center; font-size: 12.5px; color: var(--ink2); }
+.toggles select, .toggles label { font-size: 12.5px; }
+select, button, input[type="text"] {
+  background: var(--surface2); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 8px; font-size: 13px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+.cols { display: grid; grid-template-columns: 400px 1fr; gap: 16px; }
+@media (max-width: 980px) { .cols { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+.card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--ink3); margin: 0 0 10px; font-weight: 650; }
+.ctl { margin-bottom: 13px; }
+.ctl .row1 { display: flex; justify-content: space-between; align-items: baseline; }
+.ctl label { font-size: 13px; font-weight: 550; }
+.ctl .alias { color: var(--ink3); font-size: 11px; margin-left: 6px; }
+.ctl .val { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+.ctl input[type="range"] { width: 100%; margin: 6px 0 0; accent-color: var(--accent); }
+.valwrap { display: inline-flex; align-items: baseline; gap: 4px; flex-shrink: 0; }
+.valbox { width: 68px; text-align: right; background: transparent;
+  border: 1px solid transparent; border-radius: 5px; color: var(--accent);
+  font-weight: 600; font-variant-numeric: tabular-nums; padding: 1px 4px;
+  font-size: 13px; font-family: inherit; }
+.valbox.wide { width: 92px; }
+.valbox:hover { border-color: var(--border); }
+.valbox:focus { border-color: var(--accent); background: var(--surface2); outline: none; }
+.valwrap .unit { color: var(--ink2); font-size: 12px; }
+.ctl .hint { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+.ctl .hint .zone { color: var(--warn); }
+.freq-track { position: relative; height: 4px; margin-top: 2px; border-radius: 2px;
+  background: linear-gradient(to right, #7a3b34 0%, #7a3b34 var(--cutpct, 30%),
+  #2e4d33 var(--cutpct, 30%), #2e4d33 100%); }
+.warnbox { margin-top: 4px; }
+.warnbox div { font-size: 12px; padding: 3px 8px; border-radius: 5px; margin-bottom: 4px; }
+.warnbox .error { background: #3a2320; color: #eba49a; border: 1px solid #5c352f; }
+.warnbox .advisory { background: #38301d; color: #e5c98a; border: 1px solid #57492a; }
+.warnbox .note { background: #21303c; color: #a5c5de; border: 1px solid #32475a; }
+.regime { display: inline-block; padding: 3px 12px; border-radius: 20px;
+  font-size: 12.5px; font-weight: 650; letter-spacing: 0.03em; }
+.regime.oxide_color { background: #223a2a; color: #8fd39a; border: 1px solid #35573f; }
+.regime.melt_texture { background: #3a3122; color: #dfc08a; border: 1px solid #57492a; }
+.regime.engrave_ablate { background: #3a2320; color: #eba49a; border: 1px solid #5c352f; }
+.regime.no_effect { background: #262b33; color: #99a3b0; border: 1px solid #38404c; }
+.swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.sw { text-align: center; }
+.sw .chip { height: 58px; border-radius: 7px; border: 1px solid var(--border);
+  position: relative; }
+.sw .chip .oog { position: absolute; top: 2px; right: 5px; color: #fff;
+  text-shadow: 0 0 3px #000; font-size: 11px; }
+.sw .ang { font-size: 11.5px; color: var(--ink2); margin-top: 4px; }
+.sw .hex { font-size: 10.5px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.sw .band { font-size: 10px; color: var(--warn); }
+.swrow2 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 6px; }
+.swrow2 .chip2 { height: 16px; border-radius: 4px; border: 1px solid var(--border); }
+.swrow2 .cap { grid-column: 1 / -1; font-size: 11px; color: var(--ink3); margin-top: 2px; }
+canvas { width: 100%; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 7px; }
+.readouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px;
+  font-size: 12.5px; }
+.readouts div { display: flex; justify-content: space-between; gap: 8px;
+  border-bottom: 1px dotted #2c323c; padding: 2px 0; }
+.readouts .k { color: var(--ink2); }
+.readouts .v { font-variant-numeric: tabular-nums; text-align: right; }
+.phasebar { display: flex; height: 10px; border-radius: 5px; overflow: hidden;
+  border: 1px solid var(--border); margin: 6px 0 2px; }
+.phasebar div { height: 100%; }
+.phaselegend { font-size: 11px; color: var(--ink3); }
+.notes { font-size: 12.5px; color: var(--ink2); white-space: pre-wrap; }
+.ramp { display: flex; height: 26px; border-radius: 6px; overflow: hidden;
+  border: 1px solid var(--border); margin-top: 8px; }
+.ramp div { flex: 1; }
+details { margin-bottom: 14px; }
+details summary { cursor: pointer; font-size: 13px; color: var(--ink2);
+  padding: 8px 4px; user-select: none; }
+details[open] summary { color: var(--ink); }
+.calrow { display: grid; grid-template-columns: 56px 1fr 60px 24px; gap: 8px;
+  align-items: center; font-size: 12px; margin-bottom: 5px; }
+.calrow .params { color: var(--ink3); font-size: 11px; }
+.calrow input[type="color"] { width: 52px; height: 24px; border: 1px solid var(--border);
+  border-radius: 5px; background: var(--surface2); padding: 1px; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.fit-status { font-size: 12px; color: var(--warn); margin-top: 6px; min-height: 16px; }
+footer { color: var(--ink3); font-size: 12px; border-top: 1px solid var(--border);
+  margin-top: 8px; padding: 12px 2px; line-height: 1.55; }
+.pill { display: inline-block; font-size: 10.5px; padding: 1px 7px; border-radius: 10px;
+  background: var(--surface2); border: 1px solid var(--border); color: var(--ink3); }
+.help { display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--ink3);
+  color: var(--ink3); font-size: 10px; font-weight: 650; cursor: help;
+  position: relative; vertical-align: 1px; margin-left: 4px; user-select: none;
+  font-style: normal; }
+.help:hover, .help:focus { border-color: var(--accent); color: var(--accent); outline: none; }
+.help::after { content: attr(data-tip); position: absolute; bottom: 145%; left: 50%;
+  transform: translateX(-50%); width: 250px; background: #0e1013; color: var(--ink);
+  border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px;
+  font-size: 11.5px; font-weight: 400; line-height: 1.45; text-align: left;
+  white-space: normal; opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.1s; z-index: 50; box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  text-transform: none; letter-spacing: normal; }
+.help:hover::after, .help:focus::after { opacity: 1; visibility: visible; }
+.help[data-pos="below"]::after { bottom: auto; top: 145%; }
+.help[data-pos="left"]::after { left: auto; right: -8px; transform: none; }
+.help[data-pos="right"]::after { left: -8px; transform: none; }
+.spec-tag { color: var(--warn); font-size: 11px; }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>MOPA Laser Hypothesizer</h1>
+    <span class="sub">OmTech LYF-60W · 60 W JPT M7 MOPA · 1064 nm · stainless steel</span>
+    <span class="spacer"></span>
+    <div class="toggles">
+      <label>steel <span class="help" tabindex="0" data-tip="Alloy assumed for the substrate optics. 304 and 316 share austenitic optical constants; 430 is ferritic. Composition shifts the oxide mix slightly." data-pos="below">?</span> <select id="material">
+        <option value="304" selected>304</option>
+        <option value="316">316</option>
+        <option value="430">430</option>
+      </select></label>
+      <label>light <span class="help" tabindex="0" data-tip="Illuminant for the predicted swatches: CIE D65 daylight or a 4000 K LED shop light. Oxide colors are mildly metameric - they can shift between the two." data-pos="below">?</span> <select id="illum">
+        <option value="D65" selected>daylight (D65)</option>
+        <option value="LED">LED shop light</option>
+      </select></label>
+      <label><input type="checkbox" id="bands"> uncertainty</label> <span class="help" tabindex="0" data-tip="Adds a plus/minus dE00 radius under each swatch: each of the six model constants is swept over its plausible range and the worst color shift is reported. A gauge of how much to trust the absolute color." data-pos="below">?</span>
+    </div>
+  </header>
+
+  <div class="cols">
+    <div id="left">
+      <div class="card">
+        <h2>Suggested settings<span class="help" tabindex="0" data-tip="Recipes from three sources: the manufacturer colour card shipped for this machine, model-mined named colors from an 8000-point sweep of the valid input space, and four creative effects. Picking one loads its parameters into the sliders below.">?</span></h2>
+        <select id="presets" style="width:100%"></select>
+        <div id="preset-notes" class="notes" style="margin-top:8px"></div>
+        <div id="preset-extra"></div>
+      </div>
+
+      <div class="card">
+        <h2>Marking parameters — LightBurn <span class="pill">EZCad alias below each</span><span class="help" tabindex="0" data-tip="The knobs you actually set in LightBurn (EZCad name in gray). Every slider is bounded by the manual and the JPT M7 source tables; warnings appear when a setting is legal in software but behaves surprisingly in hardware.">?</span></h2>
+        <div id="controls"></div>
+        <div class="warnbox" id="warnings"></div>
+        <div class="btnrow">
+          <button id="copy-settings">Copy settings</button>
+          <button id="reset-settings">Reset</button>
+        </div>
+      </div>
+
+      <details class="card" id="calib-drawer">
+        <summary>Calibration — fit the model to your steel (uses the manufacturer colour card) <span class="help" tabindex="0" data-tip="The semi-empirical constants (oxide kinetics, porosity, pigment blend) vary between steel lots and machines. Mark the colour card once, enter the colors you observe, and Fit adjusts the six constants; literature suggests this takes absolute error from dE00 10-20 down to 2-5." data-pos="below">?</span></summary>
+        <div class="notes" style="margin:6px 0 10px">
+          Mark the LightBurn colour card once on your stock, then set each patch to the
+          color you actually see (daylight, viewed straight on). Uncheck patches you
+          didn't mark. Fit adjusts the six model constants.
+        </div>
+        <div id="calib-rows"></div>
+        <div class="btnrow">
+          <button id="fit-btn">Fit model to observations</button>
+          <button id="calib-reset">Reset constants</button>
+          <button id="calib-export">Export</button>
+          <label style="display:inline-block"><input type="file" id="calib-import" hidden>
+            <button onclick="document.getElementById('calib-import').click()">Import</button></label>
+        </div>
+        <div class="fit-status" id="fit-status"></div>
+        <div id="calib-sliders" style="margin-top:10px"></div>
+      </details>
+    </div>
+
+    <div id="right">
+      <div class="card">
+        <h2>Predicted color vs viewing angle<span class="help" tabindex="0" data-tip="Predicted sRGB of the marked surface at six viewing angles under the chosen light, with hex codes. The shift with angle comes from the interference phase in the oxide film - the effect you saw as gold from one angle, blue from another.">?</span> <span id="regime" class="regime"></span></h2>
+        <div class="swatches" id="swatches"></div>
+        <div class="swrow2" id="swatches2"></div>
+      </div>
+
+      <div class="card">
+        <h2>Spectral reflectance R(&lambda;) by viewing angle<span class="help" tabindex="0" data-tip="Fraction of light reflected at each wavelength, one curve per viewing angle (light 0 deg to dark 75 deg). The broad dips and peaks are thin-film interference; they are what the eye integrates into a color.">?</span></h2>
+        <canvas id="spectrum" height="240"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Diffraction diagram<span class="help" tabindex="0" data-tip="Where surface gratings throw each wavelength for the chosen light angle. Colored fan = LIPSS ripples (about 1.03 um period; marginal with ns pulses, so tagged speculative). Faint fan = the hatch lines acting as a coarse grating when the interval is a few um. This is the mechanism behind angle-dependent color flips.">?</span> <span id="diff-tag" class="spec-tag"></span></h2>
+        <div class="toggles" style="margin-bottom:6px; flex-wrap:wrap">
+          <label style="display:inline-flex;align-items:center;gap:8px">light at
+            <span class="help" tabindex="0" data-tip="Angle of the incoming directional light used for the diffraction diagram, measured from the surface normal." data-pos="below">?</span>
+            <input type="range" id="alpha-range" min="0" max="85" step="1" style="width:150px">
+            <span class="valwrap"><input type="text" class="valbox" id="alpha-val" inputmode="decimal" autocomplete="off" spellcheck="false"><span class="unit">°</span></span>
+          </label>
+          <span class="sub" id="diff-note"></span>
+        </div>
+        <canvas id="diffraction" height="230"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Derived quantities<span class="help" tabindex="0" data-tip="Intermediate physics computed from your settings - the quantities that actually decide the outcome. Hover each one for what it means.">?</span></h2>
+        <div class="readouts" id="readouts"></div>
+        <div class="phasebar" id="phasebar"></div>
+        <div class="phaselegend">oxide phase mix<span class="help" tabindex="0" data-tip="Volume fractions of the grown oxide: Cr2O3 is transparent (clean interference colors), Fe2O3 acts as a red-brown pigment, Fe3O4 darkens toward black. The mix follows peak temperature and pulse width; the Cr/Fe partition slider calibrates it." data-pos="below">?</span>: <span style="color:#8fd39a">Cr&#8322;O&#8323;</span> ·
+          <span style="color:#dfa48a">Fe&#8322;O&#8323;</span> ·
+          <span style="color:#9aa3b5">Fe&#8323;O&#8324;</span>
+          &nbsp;&nbsp; oxide thickness <span id="Hband" class="v"></span></div>
+      </div>
+
+      <footer>
+        <b>How honest is this?</b> Layers that are exact physics: energy bookkeeping,
+        thin-film interference (transfer-matrix), grating geometry, colorimetry.
+        Layers that are semi-empirical: oxide growth rate, phase mix, texture — the
+        literature puts uncalibrated absolute color at &Delta;E&#8320;&#8320; &asymp; 10–20
+        (hue ordering, trends, angle behavior and regime boundaries are reliable);
+        after a one-card calibration &Delta;E&#8320;&#8320; &asymp; 2–5 is typical.
+        A dense oxide film alone blue-shifts only ~9% with angle — a full gold&rarr;blue
+        flip like you've seen needs the porous cap and/or grating component, which is
+        exactly what the model exposes. Pulse widths snap to the 16 real M7 waveforms;
+        below each waveform's cut-off frequency the source silently drops average power.
+      </footer>
+    </div>
+  </div>
+</main>
+<script>
+const DATA = {"lam":[380.0,385.0,390.0,395.0,400.0,405.0,410.0,415.0,420.0,425.0,430.0,435.0,440.0,445.0,450.0,455.0,460.0,465.0,470.0,475.0,480.0,485.0,490.0,495.0,500.0,505.0,510.0,515.0,520.0,525.0,530.0,535.0,540.0,545.0,550.0,555.0,560.0,565.0,570.0,575.0,580.0,585.0,590.0,595.0,600.0,605.0,610.0,615.0,620.0,625.0,630.0,635.0,640.0,645.0,650.0,655.0,660.0,665.0,670.0,675.0,680.0,685.0,690.0,695.0,700.0,705.0,710.0,715.0,720.0,725.0,730.0,735.0,740.0,745.0,750.0,755.0,760.0,765.0,770.0,775.0,780.0],"cmf":[[0.001368,3.9e-05,0.00645],[0.002236,6.4e-05,0.01055],[0.004243,0.00012,0.02005],[0.00765,0.000217,0.03621],[0.01431,0.000396,0.06785],[0.02319,0.00064,0.1102],[0.04351,0.00121,0.2074],[0.07763,0.00218,0.3713],[0.13438,0.004,0.6456],[0.21477,0.0073,1.03905],[0.2839,0.0116,1.3856],[0.3285,0.01684,1.62296],[0.34828,0.023,1.74706],[0.34806,0.0298,1.7826],[0.3362,0.038,1.77211],[0.3187,0.048,1.7441],[0.2908,0.06,1.6692],[0.2511,0.0739,1.5281],[0.19536,0.09098,1.28764],[0.1421,0.1126,1.0419],[0.09564,0.13902,0.81295],[0.05795,0.1693,0.6162],[0.03201,0.20802,0.46518],[0.0147,0.2586,0.3533],[0.0049,0.323,0.272],[0.0024,0.4073,0.2123],[0.0093,0.503,0.1582],[0.0291,0.6082,0.1117],[0.06327,0.71,0.07825],[0.1096,0.7932,0.05725],[0.1655,0.862,0.04216],[0.22575,0.91485,0.02984],[0.2904,0.954,0.0203],[0.3597,0.9803,0.0134],[0.43345,0.99495,0.00875],[0.51205,1.0,0.00575],[0.5945,0.995,0.0039],[0.6784,0.9786,0.00275],[0.7621,0.952,0.0021],[0.8425,0.9154,0.0018],[0.9163,0.87,0.00165],[0.9786,0.8163,0.0014],[1.0263,0.757,0.0011],[1.0567,0.6949,0.001],[1.0622,0.631,0.0008],[1.0456,0.5668,0.0006],[1.0026,0.503,0.00034],[0.9384,0.4412,0.00024],[0.85445,0.381,0.00019],[0.7514,0.321,0.0001],[0.6424,0.265,5e-05],[0.5419,0.217,3e-05],[0.4479,0.175,2e-05],[0.3608,0.1382,1e-05],[0.2835,0.107,0.0],[0.2187,0.0816,0.0],[0.1649,0.061,0.0],[0.1212,0.04458,0.0],[0.0874,0.032,0.0],[0.0636,0.0232,0.0],[0.04677,0.017,0.0],[0.0329,0.01192,0.0],[0.0227,0.00821,0.0],[0.01584,0.005723,0.0],[0.011359,0.004102,0.0],[0.008111,0.002929,0.0],[0.00579,0.002091,0.0],[0.004109,0.001484,0.0],[0.002899,0.001047,0.0],[0.002049,0.00074,0.0],[0.00144,0.00052,0.0],[0.001,0.000361,0.0],[0.00069,0.000249,0.0],[0.000476,0.000172,0.0],[0.000332,0.00012,0.0],[0.000235,8.5e-05,0.0],[0.000166,6e-05,0.0],[0.000117,4.2e-05,0.0],[8.3e-05,3e-05,0.0],[5.9e-05,2.1e-05,0.0],[4.2e-05,1.5e-05,0.0]],"illum":{"D65":[49.9755,52.3118,54.6482,68.7015,82.7549,87.1204,91.486,92.4589,93.4318,90.057,86.6823,95.7736,104.865,110.936,117.008,117.41,117.812,116.336,114.861,115.392,115.923,112.367,108.811,109.082,109.354,108.578,107.802,106.296,104.79,106.239,107.689,106.047,104.405,104.225,104.046,102.023,100.0,98.1671,96.3342,96.0611,95.788,92.2368,88.6856,89.3459,90.0062,89.8026,89.5991,88.6489,87.6987,85.4936,83.2886,83.4939,83.6992,81.863,80.0268,80.1207,80.2146,81.2462,82.2778,80.281,78.2842,74.0027,69.7213,70.6652,71.6091,72.979,74.349,67.9765,61.604,65.7448,69.8856,72.4863,75.087,69.3398,63.5927,55.0054,46.4182,56.6118,66.8054,65.0941,63.3828],"LED":[0.0,0.0,0.0,0.01,0.03,0.08,0.21,0.54,1.31,2.75,5.04,8.31,13.37,20.61,25.91,24.12,17.47,11.9,8.62,6.34,4.89,4.25,4.19,4.7,5.77,7.27,8.94,10.6,12.11,13.36,14.3,15.02,15.54,15.9,16.15,16.33,16.42,16.44,16.36,16.2,15.98,15.7,15.36,14.93,14.44,13.86,13.24,12.57,11.84,11.12,10.38,9.65,8.91,8.19,7.51,6.86,6.21,5.6,5.05,4.54,4.05,3.62,3.23,2.87,2.53,2.24,1.99,1.76,1.55,1.37,1.21,1.07,0.95,0.85,0.75,0.67,0.61,0.55,0.5,0.45,0.42]},"nk":{"steel_austenitic":[[1.4786,2.6681],[1.490175,2.6992],[1.50175,2.7303],[1.513325,2.7614],[1.5249,2.7925],[1.537725,2.825375],[1.55055,2.85825],[1.563375,2.891125],[1.5762,2.924],[1.5918,2.956875],[1.6074,2.98975],[1.623,3.022625],[1.6386,3.0555],[1.658175,3.08625],[1.67775,3.117],[1.697325,3.14775],[1.7169,3.1785],[1.7357,3.2072],[1.7545,3.2359],[1.7733,3.2646],[1.7921,3.2933],[1.809975,3.320225],[1.82785,3.34715],[1.845725,3.374075],[1.8636,3.401],[1.881425,3.42755],[1.89925,3.4541],[1.917075,3.48065],[1.9349,3.5072],[1.952975,3.53455],[1.97105,3.5619],[1.989125,3.58925],[2.0072,3.6166],[2.025575,3.6449],[2.04395,3.6732],[2.062325,3.7015],[2.0807,3.7298],[2.09945,3.758625],[2.1182,3.78745],[2.13695,3.816275],[2.1557,3.8451],[2.1749,3.873675],[2.1941,3.90225],[2.2133,3.930825],[2.2325,3.9594],[2.252425,3.98215],[2.27235,4.0049],[2.292275,4.02765],[2.3122,4.0504],[2.3332,4.07225],[2.3542,4.0941],[2.3752,4.11595],[2.3962,4.1378],[2.418125,4.159875],[2.44005,4.18195],[2.461975,4.204025],[2.4839,4.2261],[2.5062,4.24845],[2.5285,4.2708],[2.5508,4.29315],[2.5731,4.3155],[2.59525,4.338275],[2.6174,4.36105],[2.63955,4.383825],[2.6617,4.4066],[2.683425,4.43085],[2.70515,4.4551],[2.726875,4.47935],[2.7486,4.5036],[2.769725,4.523975],[2.79085,4.54435],[2.811975,4.564725],[2.8331,4.5851],[2.8534,4.5997],[2.8737,4.6143],[2.894,4.6289],[2.9143,4.6435],[2.9336,4.65785],[2.9529,4.6722],[2.9722,4.68655],[2.9915,4.7009]],"steel_ferritic":[[1.2344,2.4214],[1.252675,2.44955],[1.27095,2.4777],[1.289225,2.50585],[1.3075,2.534],[1.324775,2.55885],[1.34205,2.5837],[1.359325,2.60855],[1.3766,2.6334],[1.395375,2.65645],[1.41415,2.6795],[1.432925,2.70255],[1.4517,2.7256],[1.473075,2.74825],[1.49445,2.7709],[1.515825,2.79355],[1.5372,2.8162],[1.560575,2.838525],[1.58395,2.86085],[1.607325,2.883175],[1.6307,2.9055],[1.654125,2.9271],[1.67755,2.9487],[1.700975,2.9703],[1.7244,2.9919],[1.744775,3.01195],[1.76515,3.032],[1.785525,3.05205],[1.8059,3.0721],[1.822675,3.089175],[1.83945,3.10625],[1.856225,3.123325],[1.873,3.1404],[1.888625,3.1554],[1.90425,3.1704],[1.919875,3.1854],[1.9355,3.2004],[1.95085,3.215725],[1.9662,3.23105],[1.98155,3.246375],[1.9969,3.2617],[2.0118,3.277475],[2.0267,3.29325],[2.0416,3.309025],[2.0565,3.3248],[2.07085,3.340625],[2.0852,3.35645],[2.09955,3.372275],[2.1139,3.3881],[2.12755,3.40375],[2.1412,3.4194],[2.15485,3.43505],[2.1685,3.4507],[2.18135,3.465975],[2.1942,3.48125],[2.20705,3.496525],[2.2199,3.5118],[2.2319,3.526525],[2.2439,3.54125],[2.2559,3.555975],[2.2679,3.5707],[2.279025,3.58485],[2.29015,3.599],[2.301275,3.61315],[2.3124,3.6273],[2.3227,3.641],[2.333,3.6547],[2.3433,3.6684],[2.3536,3.6821],[2.363125,3.695425],[2.37265,3.70875],[2.382175,3.722075],[2.3917,3.7354],[2.400475,3.748475],[2.40925,3.76155],[2.418025,3.774625],[2.4268,3.7877],[2.435025,3.80065],[2.44325,3.8136],[2.451475,3.82655],[2.4597,3.8395]],"cr2o3":[[3.291181,0.204533],[3.108401,0.169652],[3.257316,0.124414],[3.157597,0.096311],[3.241573,0.068298],[3.109134,0.049809],[0.995574,0.102988],[3.016274,0.020773],[3.169503,0.010635],[2.917807,0.004923],[2.883011,0.001201],[2.852027,0.0],[2.825578,0.0],[2.801921,0.0],[2.780375,0.0],[2.760569,0.0],[2.742246,0.0],[2.725211,0.0],[2.709311,0.0],[2.694421,0.0],[2.680437,0.0],[2.667271,0.0],[2.654848,0.0],[2.643102,0.0],[2.631976,0.0],[2.62142,0.0],[2.611389,0.0],[2.601845,0.0],[2.592751,0.0],[2.584076,0.0],[2.575791,0.0],[2.56787,0.0],[2.56029,0.0],[2.553028,0.0],[2.546066,0.0],[2.539385,0.0],[2.532968,0.0],[2.526801,0.0],[2.52087,0.0],[2.51516,0.0],[2.509662,0.0],[2.504362,0.0],[2.499251,0.0],[2.494319,0.0],[2.489558,0.0],[2.484958,0.0],[2.480513,0.0],[2.476214,0.0],[2.472054,0.0],[2.468028,0.0],[2.46413,0.0],[2.460353,0.0],[2.456692,0.0],[2.453142,0.0],[2.449699,0.0],[2.446357,0.0],[2.443114,0.0],[2.439964,0.0],[2.436903,0.0],[2.43393,0.0],[2.431039,0.0],[2.428227,0.0],[2.425492,0.0],[2.422831,0.0],[2.420241,0.0],[2.417719,0.0],[2.415263,0.0],[2.41287,0.0],[2.410538,0.0],[2.408265,0.0],[2.406049,0.0],[2.403888,0.0],[2.40178,0.0],[2.399723,0.0],[2.397715,0.0],[2.395755,0.0],[2.393842,0.0],[2.391973,0.0],[2.390148,0.0],[2.388365,0.0],[2.386622,0.0]],"fe2o3":[[2.545,1.258],[2.595,1.2745],[2.645,1.291],[2.7005,1.2925],[2.756,1.294],[2.8095,1.2825],[2.863,1.271],[2.9125,1.251],[2.962,1.231],[3.007,1.202],[3.052,1.173],[3.089,1.137],[3.126,1.101],[3.1535,1.0605],[3.181,1.02],[3.199,0.9815],[3.217,0.943],[3.2295,0.9085],[3.242,0.874],[3.253,0.8415],[3.264,0.809],[3.272,0.775],[3.28,0.741],[3.281,0.708],[3.282,0.675],[3.277,0.6485],[3.272,0.622],[3.267,0.6045],[3.262,0.587],[3.264,0.5755],[3.266,0.564],[3.276,0.551],[3.286,0.538],[3.302,0.518],[3.318,0.498],[3.333,0.4675],[3.348,0.437],[3.3545,0.397],[3.361,0.357],[3.3545,0.3155],[3.348,0.274],[3.33,0.238],[3.312,0.202],[3.2885,0.1755],[3.265,0.149],[3.2415,0.1315],[3.218,0.114],[3.1965,0.1015],[3.175,0.089],[3.155,0.081],[3.135,0.073],[3.1185,0.069],[3.102,0.065],[3.088,0.061],[3.074,0.057],[3.0625,0.054],[3.051,0.051],[3.04,0.047],[3.029,0.043],[3.0185,0.0405],[3.008,0.038],[2.999,0.036],[2.99,0.034],[2.981,0.0325],[2.972,0.031],[2.964,0.0295],[2.956,0.028],[2.949,0.027],[2.942,0.026],[2.9355,0.025],[2.929,0.024],[2.9225,0.023],[2.916,0.022],[2.9095,0.0215],[2.903,0.021],[2.8975,0.0205],[2.892,0.02],[2.887,0.02],[2.882,0.02],[2.877,0.0195],[2.872,0.019]],"fe3o4":[[2.459,0.096],[2.4615,0.088],[2.464,0.08],[2.463,0.071],[2.462,0.062],[2.4575,0.0545],[2.453,0.047],[2.4465,0.0405],[2.44,0.034],[2.4315,0.03],[2.423,0.026],[2.4135,0.026],[2.404,0.026],[2.395,0.029],[2.386,0.032],[2.38,0.037],[2.374,0.042],[2.3705,0.048],[2.367,0.054],[2.366,0.0585],[2.365,0.063],[2.3645,0.065],[2.364,0.067],[2.3615,0.069],[2.359,0.071],[2.3565,0.074],[2.354,0.077],[2.3515,0.08],[2.349,0.083],[2.3475,0.087],[2.346,0.091],[2.345,0.095],[2.344,0.099],[2.3435,0.102],[2.343,0.105],[2.3425,0.1085],[2.342,0.112],[2.342,0.115],[2.342,0.118],[2.342,0.1215],[2.342,0.125],[2.343,0.128],[2.344,0.131],[2.345,0.1335],[2.346,0.136],[2.348,0.1385],[2.35,0.141],[2.3515,0.1425],[2.353,0.144],[2.3555,0.146],[2.358,0.148],[2.362,0.1465],[2.366,0.145],[2.366,0.1415],[2.366,0.138],[2.3645,0.1375],[2.363,0.137],[2.3635,0.136],[2.364,0.135],[2.363,0.133],[2.362,0.131],[2.3605,0.129],[2.359,0.127],[2.357,0.1255],[2.355,0.124],[2.352,0.123],[2.349,0.122],[2.346,0.121],[2.343,0.12],[2.3395,0.1195],[2.336,0.119],[2.3325,0.1185],[2.329,0.118],[2.3245,0.118],[2.32,0.118],[2.316,0.1185],[2.312,0.119],[2.3075,0.1195],[2.303,0.12],[2.2985,0.1215],[2.294,0.123]]},"nk1064":{"steel_austenitic":[3.8298,5.3354],"steel_ferritic":[2.9116,4.6126],"fe2o3":[2.7542,0.011],"fe3o4":[2.1112,0.3698],"cr2o3":[2.3282,0.0]},"machine":{"model":"OmTech LYF-60W","source":"OmTech LYF-60W manual V20240830 (user upload) + JPT M7 family datasheet","rated_power_W":60.0,"wavelength_nm":1064.0,"pulse_ns_range":[2,500],"freq_khz_range":[1,4000],"speed_mm_s_range":[1,7000],"power_pct_range":[0,100],"power_pct_advisory":[10,75],"power_pct_life_warning":80,"field_mm":[175,175],"f_theta_mm":254.0,"beam_diameter_mm":7.0,"M2":1.3,"spot_radius_um":32.0,"rayleigh_mm":2.1,"max_depth_single_pass_mm":0.07,"min_line_width_mm":0.15,"notes":["spot radius computed: w0 = 2*M2*lambda*f/(pi*D) ~ 32 um (not published by OmTech)","manual focus only; defocus modeled as w(z)=w0*sqrt(1+(z/zR)^2)"]},"waveforms":[{"tau_ns":2,"fmax_khz":4000,"f0_khz":1950,"E_max_mJ":0.0308,"confidence":"high"},{"tau_ns":4,"fmax_khz":4000,"f0_khz":1350,"E_max_mJ":0.0444,"confidence":"high"},{"tau_ns":6,"fmax_khz":4000,"f0_khz":975,"E_max_mJ":0.0615,"confidence":"high"},{"tau_ns":9,"fmax_khz":4000,"f0_khz":600,"E_max_mJ":0.1,"confidence":"high"},{"tau_ns":13,"fmax_khz":3000,"f0_khz":412,"E_max_mJ":0.1456,"confidence":"medium"},{"tau_ns":20,"fmax_khz":3000,"f0_khz":225,"E_max_mJ":0.2667,"confidence":"medium"},{"tau_ns":30,"fmax_khz":3000,"f0_khz":187,"E_max_mJ":0.3209,"confidence":"medium"},{"tau_ns":45,"fmax_khz":2000,"f0_khz":150,"E_max_mJ":0.4,"confidence":"high"},{"tau_ns":60,"fmax_khz":2000,"f0_khz":135,"E_max_mJ":0.4444,"confidence":"high"},{"tau_ns":80,"fmax_khz":2000,"f0_khz":112,"E_max_mJ":0.5357,"confidence":"high"},{"tau_ns":100,"fmax_khz":1000,"f0_khz":105,"E_max_mJ":0.5714,"confidence":"high"},{"tau_ns":150,"fmax_khz":1000,"f0_khz":57,"E_max_mJ":1.0526,"confidence":"high"},{"tau_ns":200,"fmax_khz":1000,"f0_khz":45,"E_max_mJ":1.3333,"confidence":"high"},{"tau_ns":250,"fmax_khz":900,"f0_khz":42,"E_max_mJ":1.4286,"confidence":"high"},{"tau_ns":350,"fmax_khz":600,"f0_khz":40,"E_max_mJ":1.5,"confidence":"high"},{"tau_ns":500,"fmax_khz":500,"f0_khz":30,"E_max_mJ":2.0,"confidence":"high"}],"pigment":{"cr2o3":[55.0,-8.0,10.0],"fe2o3":[42.0,28.0,30.0],"fe3o4":[18.0,1.0,0.0]},"calib_default":{"B":1.7e-06,"T_A":22000.0,"eta_heat":0.65,"porosity":0.3,"w_interference":0.75,"k_CrFe":1.0},"calib_ranges":{"B":[3e-07,8e-06],"T_A":[15000.0,32000.0],"eta_heat":[0.4,0.9],"porosity":[0.05,0.55],"w_interference":[0.3,1.0],"k_CrFe":[0.5,1.8]},"aliases":{"provenance":"LightBurn galvo docs + EZCad2 manual; LightBurn is primary (user), EZCad alias shown","params":[{"key":"pulse_ns","lightburn":"Q-Pulse Width (ns)","ezcad":"Q Pulse Width"},{"key":"freq_khz","lightburn":"Frequency (kHz)","ezcad":"Frequency"},{"key":"power_pct","lightburn":"Max Power (%)","ezcad":"Power (%)"},{"key":"speed_mm_s","lightburn":"Speed (mm/s)","ezcad":"Speed"},{"key":"interval_mm","lightburn":"Interval (mm)","ezcad":"Hatch Line Space"},{"key":"hatch_angle_deg","lightburn":"Scan Angle (deg)","ezcad":"Hatch Angle"},{"key":"passes","lightburn":"Number of Passes","ezcad":"Loop Count"},{"key":"defocus_mm","lightburn":"Z Offset (mm)","ezcad":"(manual focus column)"}]},"card":{"provenance":"LightBurn Colour Card (manufacturer download, user upload), Colour60W-M7.lbrn2","note":"12 recipes intended to produce distinct colors on stainless with a 60W JPT M7. Pulse widths 8/10/55 ns are NOT valid M7 waveforms - source snaps silently.","recipes":[{"name":"C00","power_pct":10.0,"speed_mm_s":500.0,"freq_khz":200.0,"pulse_ns":20.0,"interval_mm":0.0012,"passes":1},{"name":"C01","power_pct":65.0,"speed_mm_s":1000.0,"freq_khz":120.0,"pulse_ns":8.0,"interval_mm":0.003,"passes":1},{"name":"C02","power_pct":28.0,"speed_mm_s":1000.0,"freq_khz":260.0,"pulse_ns":60.0,"interval_mm":0.003,"passes":1},{"name":"C03","power_pct":15.0,"speed_mm_s":1000.0,"freq_khz":280.0,"pulse_ns":20.0,"interval_mm":0.002,"passes":1},{"name":"C04","power_pct":30.0,"speed_mm_s":1000.0,"freq_khz":280.0,"pulse_ns":20.0,"interval_mm":0.003,"passes":1},{"name":"C05","power_pct":28.0,"speed_mm_s":1000.0,"freq_khz":260.0,"pulse_ns":60.0,"interval_mm":0.003,"passes":1},{"name":"C06","power_pct":30.0,"speed_mm_s":1000.0,"freq_khz":300.0,"pulse_ns":20.0,"interval_mm":0.002,"passes":1},{"name":"C07","power_pct":25.0,"speed_mm_s":900.0,"freq_khz":350.0,"pulse_ns":55.0,"interval_mm":0.003,"passes":1},{"name":"C08","power_pct":30.0,"speed_mm_s":900.0,"freq_khz":300.0,"pulse_ns":20.0,"interval_mm":0.002,"passes":1},{"name":"C09","power_pct":25.0,"speed_mm_s":1000.0,"freq_khz":260.0,"pulse_ns":60.0,"interval_mm":0.003,"passes":1},{"name":"C25","power_pct":10.0,"speed_mm_s":800.0,"freq_khz":200.0,"pulse_ns":10.0,"interval_mm":0.0012,"passes":1},{"name":"C29900","power_pct":85.0,"speed_mm_s":1000.0,"freq_khz":220.0,"pulse_ns":9.0,"interval_mm":0.006,"passes":1}]},"presets":{"named":{"gold":[{"settings":{"power_pct":33.1,"speed_mm_s":152,"freq_khz":2308.5,"pulse_ns":13,"interval_mm":0.0346,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[63.43258081909707,8.624498256908723,41.738512432832245],"srgb":[0.7441249138062175,0.573582584658134,0.30746512299302636],"H_nm":102.00902981361669,"regime":"oxide_color","dE_to_target":1.81},{"settings":{"power_pct":46.8,"speed_mm_s":1040,"freq_khz":2616.2,"pulse_ns":30,"interval_mm":0.0059,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[62.70419681842217,9.988039809268452,50.12862907417627],"srgb":[0.7527631746116491,0.5616788518216903,0.23332140933629553],"H_nm":108.93034644426321,"regime":"oxide_color","dE_to_target":2.59},{"settings":{"power_pct":51.8,"speed_mm_s":1148,"freq_khz":3670.7,"pulse_ns":6,"interval_mm":0.0036,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[62.63480106386446,8.093674610427628,39.67557986433927],"srgb":[0.729475472180197,0.5670252878176913,0.3152885281242228],"H_nm":101.6092362196349,"regime":"oxide_color","dE_to_target":2.8}],"bronze":[{"settings":{"power_pct":18.7,"speed_mm_s":420,"freq_khz":1430.6,"pulse_ns":4,"interval_mm":0.0042,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[48.018676940113274,18.90046296172344,30.547251158654646],"srgb":[0.6169060677891869,0.39494612051936323,0.24717008711400335],"H_nm":22.9408454895882,"regime":"oxide_color","dE_to_target":0.52},{"settings":{"power_pct":21.4,"speed_mm_s":672,"freq_khz":1679.9,"pulse_ns":6,"interval_mm":0.0028,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[47.6633835178062,19.327471046616346,30.916150454044406],"srgb":[0.6156357823215706,0.3902576830715134,0.24147677688342323],"H_nm":23.23960087233758,"regime":"oxide_color","dE_to_target":0.83},{"settings":{"power_pct":16.5,"speed_mm_s":475,"freq_khz":715.0,"pulse_ns":6,"interval_mm":0.0079,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[48.655471496008396,18.375474597911342,31.401946491949616],"srgb":[0.6220603077930877,0.4024417825201348,0.24687769515582375],"H_nm":22.77169269279336,"regime":"oxide_color","dE_to_target":0.89}],"copper-red":[{"settings":{"power_pct":18.6,"speed_mm_s":408,"freq_khz":314.5,"pulse_ns":20,"interval_mm":0.0015,"hatch_angle_deg":0.0,"passes":2,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[46.25350403175911,37.481381884529554,20.120401070499902],"srgb":[0.6815043005783924,0.31896463885281273,0.3055360860332302],"H_nm":132.88777516942534,"regime":"oxide_color","dE_to_target":2.47},{"settings":{"power_pct":41.1,"speed_mm_s":1069,"freq_khz":546.8,"pulse_ns":30,"interval_mm":0.0055,"hatch_angle_deg":0.0,"passes":2,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[46.39180069597771,37.14631086898637,18.81489456111646],"srgb":[0.679892052984359,0.32195062704017025,0.31519437217890084],"H_nm":135.01971488774834,"regime":"oxide_color","dE_to_target":2.51},{"settings":{"power_pct":35.4,"speed_mm_s":718,"freq_khz":600.8,"pulse_ns":20,"interval_mm":0.0026,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[46.909396381600445,28.586896423734274,14.287220173247924],"srgb":[0.6356267697388248,0.3583225278602975,0.3475525139697339],"H_nm":223.61185294808308,"regime":"oxide_color","dE_to_target":2.87}],"purple":[{"settings":{"power_pct":66.7,"speed_mm_s":3241,"freq_khz":156.5,"pulse_ns":350,"interval_mm":0.0063,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[38.07662411321626,23.68174869487518,-22.77269713765921],"srgb":[0.4307543719779784,0.30181249809284905,0.49680664806073566],"H_nm":163.4451300150523,"regime":"oxide_color","dE_to_target":4.35},{"settings":{"power_pct":43.0,"speed_mm_s":2787,"freq_khz":207.3,"pulse_ns":350,"interval_mm":0.0042,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[39.19281664402578,23.057456229676532,-20.369188996208294],"srgb":[0.44629286545568186,0.31300128864331006,0.49273314679100993],"H_nm":161.76819354488563,"regime":"oxide_color","dE_to_target":4.54},{"settings":{"power_pct":50.6,"speed_mm_s":1204,"freq_khz":269.8,"pulse_ns":500,"interval_mm":0.0062,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[39.65724235907087,22.376931157866842,-19.99825576569636],"srgb":[0.4479059188400973,0.3191560047138074,0.4949723302265064],"H_nm":161.78493488885965,"regime":"oxide_color","dE_to_target":4.54}],"blue":[{"settings":{"power_pct":79.2,"speed_mm_s":1895,"freq_khz":25.0,"pulse_ns":500,"interval_mm":0.0238,"hatch_angle_deg":0.0,"passes":2,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[48.17060880975767,-4.965730638257219,-21.372458800605063],"srgb":[0.30842410064103537,0.4648080564951858,0.5881646388866584],"H_nm":58.56570826011853,"regime":"oxide_color","dE_to_target":4.96},{"settings":{"power_pct":63.0,"speed_mm_s":720,"freq_khz":23.4,"pulse_ns":350,"interval_mm":0.017,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[46.584259614722896,-4.064887559892514,-22.593177109423436],"srgb":[0.29324738174585824,0.4479128976139511,0.5799119671957267],"H_nm":57.18523180468491,"regime":"oxide_color","dE_to_target":5.18},{"settings":{"power_pct":69.6,"speed_mm_s":2104,"freq_khz":104.2,"pulse_ns":250,"interval_mm":0.0157,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[47.76346421509694,-4.736086160718459,-21.044764626751302],"srgb":[0.3089595205103648,0.4602392657353484,0.5818164985825991],"H_nm":57.75082018117365,"regime":"oxide_color","dE_to_target":5.2}],"teal":[{"settings":{"power_pct":18.4,"speed_mm_s":115,"freq_khz":26.0,"pulse_ns":500,"interval_mm":0.0573,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[60.38878309317979,-6.689531685519011,-6.981883141112111],"srgb":[0.4923480031720902,0.5869015222637344,0.6177830162621047],"H_nm":71.01348319202809,"regime":"oxide_color","dE_to_target":7.61},{"settings":{"power_pct":74.9,"speed_mm_s":1977,"freq_khz":59.0,"pulse_ns":500,"interval_mm":0.0146,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[60.60753228546359,-6.633078039784332,-6.631668124169385],"srgb":[0.4965366512752217,0.588940462500038,0.6176627449204638],"H_nm":72.643665854102,"regime":"oxide_color","dE_to_target":7.63},{"settings":{"power_pct":22.3,"speed_mm_s":416,"freq_khz":16.2,"pulse_ns":500,"interval_mm":0.0112,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[60.16047630035369,-6.712752906837025,-7.320554146877038],"srgb":[0.4883795957155905,0.5846952483326517,0.6177268840301804],"H_nm":71.02566528393145,"regime":"oxide_color","dE_to_target":7.63}],"green":[{"settings":{"power_pct":30.8,"speed_mm_s":1295,"freq_khz":281.1,"pulse_ns":500,"interval_mm":0.0021,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[54.146656428867274,-16.001583598051177,14.301533689450391],"srgb":[0.43191296985751204,0.5357766999375858,0.4090477600287066],"H_nm":303.57078967663807,"regime":"oxide_color","dE_to_target":7.41},{"settings":{"power_pct":12.8,"speed_mm_s":126,"freq_khz":158.1,"pulse_ns":350,"interval_mm":0.0018,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[54.83569933750252,-24.74845036961404,24.8306044631267],"srgb":[0.398329161669346,0.5560334618730615,0.3413685925229839],"H_nm":180.79153148287446,"regime":"oxide_color","dE_to_target":7.65},{"settings":{"power_pct":27.2,"speed_mm_s":749,"freq_khz":170.7,"pulse_ns":350,"interval_mm":0.0032,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[52.683091989545936,-17.12037525572975,13.480441648823266],"srgb":[0.40611685739298853,0.5230793266815175,0.4003117549623185],"H_nm":308.9081131495911,"regime":"oxide_color","dE_to_target":8.88}],"yellow-2nd":[{"settings":{"power_pct":27.4,"speed_mm_s":1048,"freq_khz":545.3,"pulse_ns":250,"interval_mm":0.0057,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[69.50818763651233,-2.6676207292245104,45.20261644221985],"srgb":[0.7476434859703478,0.6625336426693346,0.33664715747640084],"H_nm":101.88406390632309,"regime":"oxide_color","dE_to_target":3.61},{"settings":{"power_pct":12.5,"speed_mm_s":491,"freq_khz":204.1,"pulse_ns":250,"interval_mm":0.0014,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[70.11440802954314,-3.7360832277568847,38.651212583648196],"srgb":[0.7377415830468881,0.6722086784881942,0.3931182408135793],"H_nm":98.33564400978669,"regime":"oxide_color","dE_to_target":4.33},{"settings":{"power_pct":42.3,"speed_mm_s":3337,"freq_khz":304.5,"pulse_ns":350,"interval_mm":0.0054,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[67.61558188789773,-3.6172977818127467,46.714868962804],"srgb":[0.7224504597720901,0.6446397785087168,0.30544215423582854],"H_nm":106.80399496648373,"regime":"oxide_color","dE_to_target":4.91}],"black":[{"settings":{"power_pct":44.6,"speed_mm_s":130,"freq_khz":45.3,"pulse_ns":150,"interval_mm":0.0034,"hatch_angle_deg":0.0,"passes":2,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[38.655468587823954,3.2241025804909933,-7.653349295337581],"srgb":[0.35420913188930864,0.3522881190940275,0.40526118774403497],"H_nm":708.3790914742466,"regime":"oxide_color","dE_to_target":15.4},{"settings":{"power_pct":27.6,"speed_mm_s":138,"freq_khz":58.4,"pulse_ns":150,"interval_mm":0.0011,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[38.49933418358781,4.806932181873175,-7.887431218777671],"srgb":[0.3628512266845243,0.34752712638983935,0.4053892942829311],"H_nm":691.3471462430472,"regime":"oxide_color","dE_to_target":15.55},{"settings":{"power_pct":30.0,"speed_mm_s":117,"freq_khz":34.9,"pulse_ns":250,"interval_mm":0.0031,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[38.801180994594745,3.360588304634349,-7.813383602217366],"srgb":[0.3559770412852124,0.35341788069733804,0.4076874700122982],"H_nm":706.7828897200956,"regime":"oxide_color","dE_to_target":15.57}],"silver":[{"settings":{"power_pct":10.5,"speed_mm_s":1447,"freq_khz":374.4,"pulse_ns":350,"interval_mm":0.0247,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[75.09088682001688,0.7846963833385128,6.114737639376674],"srgb":[0.750087914514804,0.7214523049846976,0.6812111476821469],"H_nm":0.21990518618825952,"regime":"no_effect","dE_to_target":4.03},{"settings":{"power_pct":10.1,"speed_mm_s":2809,"freq_khz":510.6,"pulse_ns":350,"interval_mm":0.0039,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[75.09088682001688,0.7846963833385128,6.114737639376674],"srgb":[0.750087914514804,0.7214523049846976,0.6812111476821469],"H_nm":0.10201745848116024,"regime":"no_effect","dE_to_target":4.03},{"settings":{"power_pct":11.8,"speed_mm_s":1580,"freq_khz":358.8,"pulse_ns":350,"interval_mm":0.0397,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[75.09088682001688,0.7846963833385128,6.114737639376674],"srgb":[0.750087914514804,0.7214523049846976,0.6812111476821469],"H_nm":0.29610534493028656,"regime":"no_effect","dE_to_target":4.03}]},"creative":{"angle_flip_dual_image":{"base_settings":{"power_pct":38.5,"speed_mm_s":2576,"freq_khz":274.0,"pulse_ns":150,"interval_mm":0.0045,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"srgb":[0.7271008637530613,0.5708733258366426,0.13604583047912305],"field_A":{"power_pct":38.5,"speed_mm_s":2576,"freq_khz":274.0,"pulse_ns":150,"interval_mm":0.0045,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"field_B":{"power_pct":38.5,"speed_mm_s":2576,"freq_khz":274.0,"pulse_ns":150,"interval_mm":0.0045,"hatch_angle_deg":90.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"notes":"Mark image A with hatch angle 0 deg and image B interleaved at 90 deg, same parameters otherwise. Under diffuse light both fields show the same color; under directional light the hatch grating throws different spectral orders per azimuth, so rotating the part 90 deg swaps which image flashes. Keep interval <= 0.006 mm so the hatch acts as a grating."},"iridescent_gradient":{"base_settings":{"power_pct":63.8,"speed_mm_s":663,"freq_khz":81.2,"pulse_ns":100,"interval_mm":0.0079,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"power_ramp":[{"power_pct":10.0,"H_nm":21.3,"srgb":[0.6641250305414655,0.5258553811389489,0.26975186011334434],"regime":"oxide_color"},{"power_pct":12.5,"H_nm":30.5,"srgb":[0.5687205647551378,0.3335187362939131,0.1410619296671923],"regime":"oxide_color"},{"power_pct":15.0,"H_nm":38.4,"srgb":[0.4310407597240072,0.17844063829917844,0.3637449858306053],"regime":"oxide_color"},{"power_pct":17.5,"H_nm":44.9,"srgb":[0.3071703234009735,0.25455189918617027,0.47012569720909175],"regime":"oxide_color"},{"power_pct":20.0,"H_nm":50.2,"srgb":[0.2647618790159468,0.35981428317839836,0.5252147731024812],"regime":"oxide_color"},{"power_pct":22.5,"H_nm":54.6,"srgb":[0.294703934711835,0.43008462859356184,0.5563271298424081],"regime":"oxide_color"},{"power_pct":25.0,"H_nm":58.4,"srgb":[0.34308068849495055,0.4776196017043391,0.5749686419496005],"regime":"oxide_color"},{"power_pct":27.5,"H_nm":61.6,"srgb":[0.3886819858309715,0.5116293048240964,0.5865742442047],"regime":"oxide_color"},{"power_pct":30.0,"H_nm":64.6,"srgb":[0.4283304877093024,0.5374841387312345,0.5938589433418354],"regime":"oxide_color"},{"power_pct":32.5,"H_nm":67.5,"srgb":[0.4630344066139552,0.5583036537873107,0.5981550379931382],"regime":"oxide_color"},{"power_pct":35.0,"H_nm":70.4,"srgb":[0.49419458871458416,0.5758737910490476,0.5999913195091083],"regime":"oxide_color"},{"power_pct":37.5,"H_nm":73.3,"srgb":[0.5227780486561469,0.5911459054544199,0.5993546562113485],"regime":"oxide_color"},{"power_pct":40.0,"H_nm":76.5,"srgb":[0.5492403419512151,0.6045297375355977,0.5958036889848849],"regime":"oxide_color"},{"power_pct":42.5,"H_nm":79.9,"srgb":[0.5736528038834122,0.6160832760128063,0.5885010614575008],"regime":"oxide_color"},{"power_pct":45.0,"H_nm":83.6,"srgb":[0.5958831591946828,0.6256382034339102,0.5761909874257231],"regime":"oxide_color"},{"power_pct":47.5,"H_nm":87.6,"srgb":[0.6157712889007532,0.6328674838726828,0.5571417223282747],"regime":"oxide_color"},{"power_pct":50.0,"H_nm":91.9,"srgb":[0.6332752490444284,0.637289317545115,0.5290909791514303],"regime":"oxide_color"},{"power_pct":52.5,"H_nm":96.5,"srgb":[0.6485801705972933,0.6382018616958504,0.4892744956654009],"regime":"oxide_color"},{"power_pct":55.0,"H_nm":101.4,"srgb":[0.6621510816262332,0.6345575066153951,0.43467056689981404],"regime":"oxide_color"},{"power_pct":57.5,"H_nm":106.5,"srgb":[0.6746489123429905,0.6248244521284703,0.3626439148128849],"regime":"oxide_color"},{"power_pct":60.0,"H_nm":111.9,"srgb":[0.6865422453444955,0.606946121331739,0.2724650200918073],"regime":"oxide_color"},{"power_pct":62.5,"H_nm":117.4,"srgb":[0.697258062466103,0.5785524105236497,0.17170369060495647],"regime":"oxide_color"},{"power_pct":65.0,"H_nm":123.2,"srgb":[0.7041277257906635,0.5375132291810665,0.1177495672589233],"regime":"oxide_color"},{"power_pct":67.5,"H_nm":129.1,"srgb":[0.7031361267608417,0.4826243538740796,0.18822143897124952],"regime":"oxide_color"},{"power_pct":70.0,"H_nm":135.1,"srgb":[0.6913243898875686,0.414353782247057,0.2851763386086414],"regime":"oxide_color"}],"notes":"Use bitmap mode with 'adjust power by gray level': map the image gray ramp onto the power range below. Oxide thickness sweeps continuously through the first interference order, giving a smooth gold->purple->blue->cyan gradient instead of flat color fields."},"hidden_watermark":{"background":{"power_pct":43.8,"speed_mm_s":747,"freq_khz":625.6,"pulse_ns":13,"interval_mm":0.0112,"hatch_angle_deg":0.0,"passes":2,"defocus_mm":0.0,"hatch_angle2_deg":null},"watermark":{"power_pct":47.2,"speed_mm_s":164,"freq_khz":81.3,"pulse_ns":350,"interval_mm":0.0572,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"srgb":[0.7139193251789376,0.5202893302823938,0.18169568185417165],"dE_at_normal":0.37,"dE_at_75deg":7.51,"notes":"Two parameter sets predicted to match under diffuse light viewed near-normal (dE00 below ~3) but to separate strongly at grazing angles: mark the logo background with set 1 and the watermark with set 2 - the mark appears only when the part is tilted."},"metallic_extremes":{"super_black":{"settings":{"power_pct":75.0,"speed_mm_s":2265,"freq_khz":2057.9,"pulse_ns":2,"interval_mm":0.0394,"hatch_angle_deg":0.0,"passes":3,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[21.386036930709587,37.948335792820615,-20.13177493940998],"srgb":[0.352401550117911,0.08666626682563741,0.320100151607486],"regime":"oxide_color"},"mirror_bright":{"settings":{"power_pct":64.3,"speed_mm_s":3385,"freq_khz":3795.0,"pulse_ns":2,"interval_mm":0.0098,"hatch_angle_deg":0.0,"passes":1,"defocus_mm":0.0,"hatch_angle2_deg":null},"lab":[54.11372994963246,10.425510049582488,32.49084449879335],"srgb":[0.6395233494135778,0.47656563942517544,0.2876149373931749],"Ra_um":0.23862378206845591},"notes":"Super-black: maximum absorbed dose + magnetite-rich surface (light-trapping); strongest contrast background. Mirror-bright: light remelt polish - high frequency, thin oxide, low roughness."}}}};
+/* MOPA Hypothesizer physics engine - function-for-function mirror of src/mopa/*.py
+ * Loadable in browser (window.PHY) and node (module.exports). DATA is injected:
+ * {lam, cmf, illum:{D65,LED}, nk:{...}, nk1064, machine, waveforms, pigment, calib}.
+ * Complex numbers are [re, im] pairs. Parity-tested against Python to ~1e-9. */
+(function (root, factory) {
+  if (typeof module !== "undefined" && module.exports) module.exports = factory;
+  else root.PHY = factory;
+})(typeof self !== "undefined" ? self : this, (function () {
+  "use strict";
+
+  // ---------- complex helpers ----------
+  const C = {
+    add: (a, b) => [a[0] + b[0], a[1] + b[1]],
+    sub: (a, b) => [a[0] - b[0], a[1] - b[1]],
+    mul: (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]],
+    div: (a, b) => {
+      const d = b[0] * b[0] + b[1] * b[1];
+      return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
+    },
+    scale: (a, s) => [a[0] * s, a[1] * s],
+    conj: (a) => [a[0], -a[1]],
+    abs2: (a) => a[0] * a[0] + a[1] * a[1],
+    sqrt: (a) => {
+      const r = Math.hypot(a[0], a[1]);
+      const re = Math.sqrt(Math.max((r + a[0]) / 2, 0));
+      let im = Math.sqrt(Math.max((r - a[0]) / 2, 0));
+      if (a[1] < 0) im = -im;
+      return [re, im];
+    },
+    cos: (a) => [Math.cos(a[0]) * Math.cosh(a[1]), -Math.sin(a[0]) * Math.sinh(a[1])],
+    sin: (a) => [Math.sin(a[0]) * Math.cosh(a[1]), Math.cos(a[0]) * Math.sinh(a[1])],
+  };
+
+  return function build(DATA) {
+    const M = DATA.machine, WF = DATA.waveforms;
+    const TAUS = WF.map((w) => w.tau_ns);
+    const LAM = DATA.lam, NL = LAM.length;
+    const CONST = {
+      RHO: 7850.0, CP: 500.0, KTH: 16.2, T_AMB: 293.0, T_MELT: 1700.0,
+      T_VAP: 2950.0, L_MELT: 266e3, L_VAP: 6500e3, A_COLD: 0.40, DT_SAT: 2400.0,
+    };
+    CONST.DIFF = CONST.KTH / (CONST.RHO * CONST.CP);
+
+    // ---------- machine.py ----------
+    function snapPulse(ns) {
+      let best = TAUS[0];
+      for (const t of TAUS) if (Math.abs(t - ns) < Math.abs(best - ns)) best = t;
+      return best;
+    }
+    const wfOf = (tau) => WF[TAUS.indexOf(snapPulse(tau))];
+    function freqBounds(tau) { return [1.0, wfOf(tau).fmax_khz]; }
+    function cutoffKhz(tau) { return wfOf(tau).f0_khz; }
+    function avgPowerW(powerPct, freqKhz, tau) {
+      const f0 = cutoffKhz(tau);
+      let p = (powerPct / 100) * M.rated_power_W;
+      if (freqKhz < f0) p *= freqKhz / f0;
+      return p;
+    }
+    function pulseEnergyMJ(powerPct, freqKhz, tau) {
+      return avgPowerW(powerPct, freqKhz, tau) / Math.max(freqKhz, 1e-9);
+    }
+    function spotRadiusUm(defocusMm) {
+      return M.spot_radius_um * Math.sqrt(1 + Math.pow(defocusMm / M.rayleigh_mm, 2));
+    }
+    function validate(s) {
+      const v = [];
+      const tau = snapPulse(s.pulse_ns);
+      if (Math.abs(tau - s.pulse_ns) > 1e-9)
+        v.push({ kind: "note", param: "pulse_ns", message: `${s.pulse_ns} ns is not a valid M7 waveform; source will use ${tau} ns (LightBurn does not warn about this)` });
+      const [fmin, fmax] = freqBounds(tau);
+      if (s.freq_khz < fmin || s.freq_khz > fmax)
+        v.push({ kind: "error", param: "freq_khz", message: `frequency ${s.freq_khz} kHz outside [${fmin}, ${fmax}] for ${tau} ns` });
+      const f0 = cutoffKhz(tau);
+      if (s.freq_khz < f0)
+        v.push({ kind: "advisory", param: "freq_khz", message: `below cut-off ${f0} kHz for ${tau} ns: average power collapses to ${Math.round(100 * s.freq_khz / f0)}% of the set value (peak power held constant)` });
+      const [slo, shi] = M.speed_mm_s_range;
+      if (s.speed_mm_s < slo || s.speed_mm_s > shi)
+        v.push({ kind: "error", param: "speed_mm_s", message: `speed outside [${slo}, ${shi}] mm/s` });
+      if (s.power_pct < 0 || s.power_pct > 100)
+        v.push({ kind: "error", param: "power_pct", message: "power outside 0-100%" });
+      else if (s.power_pct > M.power_pct_life_warning)
+        v.push({ kind: "advisory", param: "power_pct", message: "manual: sustained >80% power significantly shortens source life" });
+      else if (s.power_pct > M.power_pct_advisory[1])
+        v.push({ kind: "advisory", param: "power_pct", message: "manual advisory range is 10-75%" });
+      if (s.interval_mm <= 0) v.push({ kind: "error", param: "interval_mm", message: "interval must be > 0" });
+      if (s.passes < 1) v.push({ kind: "error", param: "passes", message: "passes must be >= 1" });
+      if (Math.abs(s.defocus_mm) > 5) v.push({ kind: "advisory", param: "defocus_mm", message: "defocus beyond +/-5 mm is far out of focus" });
+      return v;
+    }
+
+    // ---------- energy.py ----------
+    function energyState(s) {
+      const tau = snapPulse(s.pulse_ns);
+      const P = avgPowerW(s.power_pct, s.freq_khz, tau);
+      const E_mJ = pulseEnergyMJ(s.power_pct, s.freq_khz, tau);
+      const w_um = spotRadiusUm(s.defocus_mm);
+      const w_cm = w_um * 1e-4;
+      const F_p = (2 * E_mJ * 1e-3) / (Math.PI * w_cm * w_cm);
+      const v_cm = s.speed_mm_s * 0.1, dy_cm = s.interval_mm * 0.1;
+      const F_acc = (s.passes * P) / Math.max(v_cm * dy_cm, 1e-12);
+      const p_um = (s.speed_mm_s * 1000) / (s.freq_khz * 1000);
+      const d_um = 2 * w_um;
+      const phi_x = 1 - p_um / d_um;
+      const phi_y = 1 - (s.interval_mm * 1000) / d_um;
+      const N_x = Math.max(d_um / p_um, 1e-9);
+      const lines = Math.max(d_um / (s.interval_mm * 1000), 1.0);
+      const N_eff = N_x * lines * s.passes;
+      return { P_avg_W: P, E_pulse_mJ: E_mJ, F_p, F_acc, p_um, phi_x, phi_y, N_x, N_eff, w_um };
+    }
+
+    // ---------- thermal.py ----------
+    const soften = (dT) => dT / (1 + dT / CONST.DT_SAT);
+    function peakDTsingle(F_p, tauNs, A) {
+      const F = F_p * 1e4, tau = tauNs * 1e-9;
+      return (2 * A * F) / (CONST.RHO * CONST.CP * Math.sqrt(Math.PI * CONST.DIFF * tau));
+    }
+    function dwellDT(P, w_um, v_mm_s, A, etaHeat) {
+      const w = w_um * 1e-6, v = Math.max(v_mm_s * 1e-3, 1e-6);
+      const q = (etaHeat * A * P) / (Math.PI * w * w);
+      const t_d = (2 * w) / v;
+      const dT = (2 * q * Math.sqrt((CONST.DIFF * t_d) / Math.PI)) / CONST.KTH;
+      const pe = (v * w) / (2 * CONST.DIFF);
+      return dT / Math.sqrt(1 + 4 / Math.max(pe, 1e-3));
+    }
+    const interpass = (N) => Math.min(1 + 0.10 * Math.log1p(N / 10), 1.6);
+    function temperatures(s, es, A, etaHeat) {
+      const dTd = dwellDT(es.P_avg_W, es.w_um, s.speed_mm_s, A, etaHeat);
+      const tau = snapPulse(s.pulse_ns);
+      const dTp = peakDTsingle(es.F_p, tau, A) * etaHeat;
+      const Tf = CONST.T_AMB + soften(dTd * interpass(es.N_eff));
+      const Tp = CONST.T_AMB + soften(dTd * interpass(es.N_eff) + dTp);
+      return [Tf, Tp];
+    }
+    const absorptance = (H, Aox = 0.80) =>
+      CONST.A_COLD + (Aox - CONST.A_COLD) * (1 - Math.exp(-H / 60.0));
+    const ablationFluence = (tauNs) => 15.0 * Math.sqrt(tauNs / 10.0);
+    function regime(s, es, Tf, H) {
+      const tau = snapPulse(s.pulse_ns);
+      if (es.F_p > ablationFluence(tau)) return "engrave_ablate";
+      if (Tf !== null && Tf > 1.15 * CONST.T_MELT) return "melt_texture";
+      if (H !== null && H < 15.0) return "no_effect";
+      return "oxide_color";
+    }
+
+    // ---------- oxide.py ----------
+    function thermalDose(s, es, Tf, Tp, T_A) {
+      const tau_s = snapPulse(s.pulse_ns) * 1e-9;
+      const n = Math.min(es.N_eff, 2000);
+      const tb = 1 / (s.freq_khz * 1e3);
+      const spike = 1.5 * tau_s * Math.exp(-T_A / Math.max(Tp, CONST.T_AMB + 1));
+      const dwell = 0.5 * tb * Math.exp(-T_A / Math.max(Tf, CONST.T_AMB + 1));
+      return n * (spike + dwell);
+    }
+    const oxideThicknessNm = (dose, B) => Math.sqrt(Math.max(2 * B * dose, 0)) * 1e9;
+    function phaseFractions(Tp, tauNs, kCrFe) {
+      const tauTerm = 1 / (1 + Math.exp(-Math.log(tauNs / 30.0) * 1.2));
+      const heat = Math.min(Math.max((Tp - 1100) / 900, 0), 2);
+      const fMag = Math.min(Math.max(0.10 + 0.45 * Math.tanh(Math.max(heat - 0.9, 0) * 1.6), 0), 0.85);
+      const crBase = (0.25 + 0.5 * tauTerm) * kCrFe;
+      const fCr = Math.min(Math.max(crBase * (1 - fMag), 0.05), 0.9);
+      const fHe = Math.max(1 - fMag - fCr, 0.02);
+      const tot = fCr + fHe + fMag;
+      return { cr2o3: fCr / tot, fe2o3: fHe / tot, fe3o4: fMag / tot };
+    }
+
+    // ---------- materials.py: bruggeman EMA ----------
+    function bruggeman(epsList, fracs, nIter = 60) {
+      const tot = fracs.reduce((a, b) => a + b, 0);
+      const fr = fracs.map((f) => f / tot);
+      const n = epsList[0].length;
+      const out = new Array(n);
+      for (let k = 0; k < n; k++) {
+        let e = [0, 0];
+        for (let i = 0; i < fr.length; i++) e = C.add(e, C.scale(epsList[i][k], fr[i]));
+        for (let it = 0; it < nIter; it++) {
+          let num = [0, 0], den = [0, 0];
+          for (let i = 0; i < fr.length; i++) {
+            const d = C.add(epsList[i][k], C.scale(e, 2));
+            num = C.add(num, C.scale(C.div(epsList[i][k], d), fr[i]));
+            den = C.add(den, C.scale(C.div([1, 0], d), fr[i]));
+          }
+          e = C.div(num, den);
+        }
+        out[k] = e;
+      }
+      return out;
+    }
+    function nkArr(name) { return DATA.nk[name].map((p) => [p[0], p[1]]); }
+    function oxideMixtureNk(phases, porosity) {
+      const comps = ["cr2o3", "fe2o3", "fe3o4"].map(nkArr);
+      let eps = comps.map((c) => c.map((m) => C.mul(m, m)));
+      let fracs = [phases.cr2o3 || 0, phases.fe2o3 || 0, phases.fe3o4 || 0];
+      if (porosity > 0) {
+        eps.push(new Array(NL).fill([1, 0]));
+        fracs = fracs.map((f) => f * (1 - porosity)).concat([porosity]);
+      }
+      return bruggeman(eps, fracs).map((e) => {
+        let m = C.sqrt(e);
+        if (m[1] < 0) m = C.scale(m, -1);
+        return m;
+      });
+    }
+    function stack(H, phases, porosity) {
+      const Hd = 0.7 * H, Hc = 0.3 * H;
+      const layers = [];
+      if (Hc > 0.5) layers.push([oxideMixtureNk(phases, porosity), Hc]);
+      if (Hd > 0.5) layers.push([oxideMixtureNk(phases, 0), Hd]);
+      return layers;
+    }
+
+    // ---------- tmm.py (Macleod convention N = n - ik, inputs are n + ik) ----------
+    function cosThetaC(N, n0sin0) {
+      const s = C.div([n0sin0, 0], N);
+      let ct = C.sqrt(C.sub([1, 0], C.mul(s, s)));
+      if (C.mul(N, ct)[1] > 0) ct = C.scale(ct, -1);
+      return ct;
+    }
+    function reflectance(layers, nSub, thetaDeg, pol) {
+      const th = (thetaDeg * Math.PI) / 180;
+      const n0sin0 = Math.sin(th), ct0 = Math.cos(th);
+      const R = new Array(NL);
+      for (let k = 0; k < NL; k++) {
+        const Ns = C.conj(nSub[k]);
+        const eta0 = pol === "s" ? [ct0, 0] : [1 / ct0, 0];
+        const cts = cosThetaC(Ns, n0sin0);
+        const etaS = pol === "s" ? C.mul(Ns, cts) : C.div(Ns, cts);
+        let B = [1, 0], Cc = etaS;
+        for (let li = layers.length - 1; li >= 0; li--) {
+          const N = C.conj(layers[li][0][k]);
+          const d = layers[li][1];
+          const ct = cosThetaC(N, n0sin0);
+          const eta = pol === "s" ? C.mul(N, ct) : C.div(N, ct);
+          const beta = C.scale(C.mul(N, ct), (2 * Math.PI * d) / LAM[k]);
+          const cb = C.cos(beta), sb = C.sin(beta);
+          const Bn = C.add(C.mul(cb, B), C.mul(C.mul([0, 1], C.div(sb, eta)), Cc));
+          const Cn = C.add(C.mul(C.mul([0, 1], C.mul(eta, sb)), B), C.mul(cb, Cc));
+          B = Bn; Cc = Cn;
+        }
+        const r = C.div(C.sub(C.scale(B, eta0[0]), Cc), C.add(C.scale(B, eta0[0]), Cc));
+        R[k] = C.abs2(r);
+      }
+      return R;
+    }
+    function reflectanceUnpol(layers, nSub, thetaDeg) {
+      const s = reflectance(layers, nSub, thetaDeg, "s");
+      const p = reflectance(layers, nSub, thetaDeg, "p");
+      return s.map((x, i) => 0.5 * (x + p[i]));
+    }
+
+    // ---------- color.py ----------
+    function spectrumToXyz(R, illumName) {
+      const S = DATA.illum[illumName], cmf = DATA.cmf;
+      let kd = 0;
+      for (let i = 0; i < NL; i++) kd += S[i] * cmf[i][1];
+      const k = 100 / kd;
+      const xyz = [0, 0, 0];
+      for (let i = 0; i < NL; i++)
+        for (let j = 0; j < 3; j++) xyz[j] += S[i] * R[i] * cmf[i][j];
+      return xyz.map((x) => k * x);
+    }
+    function whiteXyz(illumName) { return spectrumToXyz(new Array(NL).fill(1), illumName); }
+    const M_SRGB = [
+      [3.2406, -1.5372, -0.4986],
+      [-0.9689, 1.8758, 0.0415],
+      [0.0557, -0.2040, 1.0570],
+    ];
+    function xyzToSrgb(xyz) {
+      const v = xyz.map((x) => x / 100);
+      const lin = M_SRGB.map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+      const oog = lin.some((x) => x < -0.003 || x > 1.003);
+      const rgb = lin.map((x) => {
+        x = Math.min(Math.max(x, 0), 1);
+        return x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(Math.max(x, 1e-9), 1 / 2.4) - 0.055;
+      }).map((x) => Math.min(Math.max(x, 0), 1));
+      return [rgb, oog];
+    }
+    function xyzToLab(xyz, illumName) {
+      const wn = whiteXyz(illumName);
+      const f = (t) => (t > Math.pow(6 / 29, 3) ? Math.cbrt(t) : t / (3 * (6 / 29) ** 2) + 4 / 29);
+      const [fx, fy, fz] = xyz.map((x, i) => f(x / wn[i]));
+      return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+    }
+    function labToSrgb(lab, illumName) {
+      const wn = whiteXyz(illumName);
+      const fy = (lab[0] + 16) / 116, fx = fy + lab[1] / 500, fz = fy - lab[2] / 200;
+      const finv = (t) => (t > 6 / 29 ? t * t * t : 3 * (6 / 29) ** 2 * (t - 4 / 29));
+      const xyz = [wn[0] * finv(fx), wn[1] * finv(fy), wn[2] * finv(fz)];
+      return xyzToSrgb(xyz)[0];
+    }
+    function deltaE00(lab1, lab2) {
+      const [L1, a1, b1] = lab1, [L2, a2, b2] = lab2;
+      const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2);
+      const Cb = 0.5 * (C1 + C2);
+      const G = 0.5 * (1 - Math.sqrt(Math.pow(Cb, 7) / (Math.pow(Cb, 7) + Math.pow(25, 7))));
+      const a1p = (1 + G) * a1, a2p = (1 + G) * a2;
+      const C1p = Math.hypot(a1p, b1), C2p = Math.hypot(a2p, b2);
+      const h1p = b1 === 0 && a1p === 0 ? 0 : ((Math.atan2(b1, a1p) * 180) / Math.PI + 360) % 360;
+      const h2p = b2 === 0 && a2p === 0 ? 0 : ((Math.atan2(b2, a2p) * 180) / Math.PI + 360) % 360;
+      const dLp = L2 - L1, dCp = C2p - C1p;
+      let dhp = 0;
+      if (C1p * C2p !== 0) {
+        const dh = h2p - h1p;
+        dhp = dh > 180 ? dh - 360 : dh < -180 ? dh + 360 : dh;
+      }
+      const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin((dhp * Math.PI) / 360);
+      const Lbp = 0.5 * (L1 + L2), Cbp = 0.5 * (C1p + C2p);
+      let hbp;
+      if (C1p * C2p === 0) hbp = h1p + h2p;
+      else {
+        const hs = h1p + h2p, d = Math.abs(h1p - h2p);
+        hbp = d > 180 ? (hs < 360 ? 0.5 * (hs + 360) : 0.5 * (hs - 360)) : 0.5 * hs;
+      }
+      const rad = (x) => (x * Math.PI) / 180;
+      const T = 1 - 0.17 * Math.cos(rad(hbp - 30)) + 0.24 * Math.cos(rad(2 * hbp))
+        + 0.32 * Math.cos(rad(3 * hbp + 6)) - 0.20 * Math.cos(rad(4 * hbp - 63));
+      const dth = 30 * Math.exp(-Math.pow((hbp - 275) / 25, 2));
+      const Rc = 2 * Math.sqrt(Math.pow(Cbp, 7) / (Math.pow(Cbp, 7) + Math.pow(25, 7)));
+      const Sl = 1 + (0.015 * Math.pow(Lbp - 50, 2)) / Math.sqrt(20 + Math.pow(Lbp - 50, 2));
+      const Sc = 1 + 0.045 * Cbp, Sh = 1 + 0.015 * Cbp * T;
+      const Rt = -Math.sin(rad(2 * dth)) * Rc;
+      return Math.sqrt(Math.pow(dLp / Sl, 2) + Math.pow(dCp / Sc, 2) + Math.pow(dHp / Sh, 2)
+        + Rt * (dCp / Sc) * (dHp / Sh));
+    }
+    function wavelengthToSrgb(lamNm) {
+      const R = LAM.map((L) => Math.exp(-0.5 * Math.pow((L - lamNm) / 8, 2)));
+      let xyz = spectrumToXyz(R, "D65");
+      if (xyz[1] > 1e-6) xyz = xyz.map((x) => (x / xyz[1]) * 60);
+      return xyzToSrgb(xyz)[0];
+    }
+
+    // ---------- surface.py ----------
+    function lipssState(s, es, regimeName) {
+      const tau = snapPulse(s.pulse_ns);
+      const nearThr = 1 / (1 + Math.exp(-(es.F_p - 2)));
+      const overlap = Math.min(Math.max(es.phi_x, 0), 1) * Math.min(Math.max(es.phi_y, 0), 1);
+      const shortP = 1 / (1 + Math.exp((tau - 60) / 30));
+      let cov = 0;
+      if (regimeName === "oxide_color" || regimeName === "melt_texture")
+        cov = Math.min(Math.max(0.55 * nearThr * overlap * shortP * Math.tanh(es.N_eff / 30), 0), 0.5);
+      return { period_um: 1.03, coverage: cov, orientation_deg: s.hatch_angle_deg,
+               dloa_deg: 25.0, speculative: cov < 0.25 };
+    }
+    function roughnessRaUm(s, es) {
+      const fTerm = Math.pow(20 / Math.max(s.freq_khz, 5), 0.45);
+      const iTerm = s.interval_mm > 0 ? Math.pow(s.interval_mm / 0.02, 0.30) : 1;
+      const dTerm = Math.tanh(es.F_acc / 400) + 0.2;
+      const Ra = 0.20 + 1.05 * fTerm * Math.min(Math.max(iTerm, 0.3), 3) * dTerm;
+      return Math.min(Math.max(Ra, 0.05), 2.5);
+    }
+
+    // ---------- forward.py ----------
+    const PIGMENT = DATA.pigment; // {cr2o3:[L,a,b], fe2o3:..., fe3o4:...}
+    const ANGLES = [0, 15, 30, 45, 60, 75];
+    function substrateNk(material) {
+      return nkArr(material === "430" ? "steel_ferritic" : "steel_austenitic");
+    }
+    function predict(s, material, calib, angles, withBands) {
+      angles = angles || ANGLES;
+      const es = energyState(s);
+      const warnings = validate(s).map((v) => `[${v.kind}] ${v.param}: ${v.message}`);
+      let A = CONST.A_COLD, H = 0, Tf = CONST.T_AMB, Tp = CONST.T_AMB;
+      for (let it = 0; it < 2; it++) {
+        [Tf, Tp] = temperatures(s, es, A, calib.eta_heat);
+        const dose = thermalDose(s, es, Tf, Tp, calib.T_A);
+        H = oxideThicknessNm(dose, calib.B);
+        A = absorptance(H);
+      }
+      const reg = regime(s, es, Tf, H);
+      if (reg === "no_effect") H = Math.min(H, 3.0);
+      const phases = phaseFractions(Tp, snapPulse(s.pulse_ns), calib.k_CrFe);
+      const lip = lipssState(s, es, reg);
+      const Ra = roughnessRaUm(s, es);
+      const nSub = substrateNk(material);
+      const layers = stack(H, phases, calib.porosity);
+      let R = angles.map((th) => reflectanceUnpol(layers, nSub, th));
+      if (reg === "melt_texture") R = R.map((row) => row.map((x) => 0.6 * x + 0.08));
+      if (reg === "engrave_ablate") R = R.map((row) => row.map((x) => 0.25 * x + 0.05));
+      const w = calib.w_interference;
+      const pig = [0, 1, 2].map((i) =>
+        phases.cr2o3 * PIGMENT.cr2o3[i] + phases.fe2o3 * PIGMENT.fe2o3[i] + phases.fe3o4 * PIGMENT.fe3o4[i]);
+      const srgb = {}, lab65 = [], oogs = {};
+      for (const illum of ["D65", "LED"]) {
+        srgb[illum] = []; oogs[illum] = [];
+        for (let i = 0; i < angles.length; i++) {
+          const xyz = spectrumToXyz(R[i], illum);
+          const labF = xyzToLab(xyz, illum);
+          const lab = [0, 1, 2].map((j) => w * labF[j] + (1 - w) * pig[j]);
+          if (illum === "D65") lab65.push(lab);
+          srgb[illum].push(labToSrgb(lab, illum));
+          oogs[illum].push(xyzToSrgb(xyz)[1]);
+        }
+      }
+      const pred = {
+        settings: s, regime: reg, H_nm: H, phases, T_floor_K: Tf, T_peak_K: Tp,
+        A_1064: A, energy: es, angles, R, srgb, lab_d65: lab65, oog: oogs,
+        lipss: lip, Ra_um: Ra, warnings, bands_de00: null,
+      };
+      if (withBands) pred.bands_de00 = bands(s, material, calib, angles, lab65);
+      return pred;
+    }
+    const CALIB_RANGES = {
+      B: [3e-7, 8e-6], T_A: [15000, 32000], eta_heat: [0.4, 0.9],
+      porosity: [0.05, 0.55], w_interference: [0.3, 1.0], k_CrFe: [0.5, 1.8],
+    };
+    function bands(s, material, calib, angles, labRef) {
+      const radius = angles.map(() => 0);
+      for (const name of Object.keys(CALIB_RANGES)) {
+        for (const val of CALIB_RANGES[name]) {
+          const c2 = Object.assign({}, calib); c2[name] = val;
+          const p2 = predict(s, material, c2, angles, false);
+          for (let i = 0; i < angles.length; i++)
+            radius[i] = Math.max(radius[i], deltaE00(labRef[i], p2.lab_d65[i]));
+        }
+      }
+      return radius;
+    }
+
+    // ---------- grating.py ----------
+    function diffractedWavelengths(periodUm, alphaDeg, betaDeg, orders) {
+      const out = [];
+      const s = Math.sin((alphaDeg * Math.PI) / 180) + Math.sin((betaDeg * Math.PI) / 180);
+      for (const m of orders) {
+        const lam = (periodUm * 1000 * s) / m;
+        if (lam >= 380 && lam <= 780) out.push({ m, lam_nm: lam, beta_deg: betaDeg });
+      }
+      return out;
+    }
+    function fan(periodUm, alphaDeg, m, nBeta) {
+      const out = [];
+      for (let i = 0; i < (nBeta || 121); i++) {
+        const b = -85 + (170 * i) / ((nBeta || 121) - 1);
+        const lam = (periodUm * 1000 * (Math.sin((alphaDeg * Math.PI) / 180) + Math.sin((b * Math.PI) / 180))) / m;
+        if (lam >= 380 && lam <= 780) out.push([b, lam]);
+      }
+      return out;
+    }
+
+    // ---------- calibrate: Nelder-Mead on normalized calib params ----------
+    function nelderMead(f, x0, maxIter) {
+      const n = x0.length, alpha = 1, gamma = 2, rho = 0.5, sigma = 0.5;
+      let simplex = [x0.slice()];
+      for (let i = 0; i < n; i++) {
+        const x = x0.slice(); x[i] = Math.min(x[i] + 0.15, 1);
+        simplex.push(x);
+      }
+      let fv = simplex.map(f);
+      for (let it = 0; it < (maxIter || 220); it++) {
+        const idx = fv.map((v, i) => i).sort((a, b) => fv[a] - fv[b]);
+        simplex = idx.map((i) => simplex[i]); fv = idx.map((i) => fv[i]);
+        const cen = new Array(n).fill(0);
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) cen[j] += simplex[i][j] / n;
+        const xr = cen.map((c, j) => Math.min(Math.max(c + alpha * (c - simplex[n][j]), 0), 1));
+        const fr = f(xr);
+        if (fr < fv[0]) {
+          const xe = cen.map((c, j) => Math.min(Math.max(c + gamma * (c - simplex[n][j]), 0), 1));
+          const fe = f(xe);
+          if (fe < fr) { simplex[n] = xe; fv[n] = fe; } else { simplex[n] = xr; fv[n] = fr; }
+        } else if (fr < fv[n - 1]) { simplex[n] = xr; fv[n] = fr; }
+        else {
+          const xc = cen.map((c, j) => Math.min(Math.max(c + rho * (simplex[n][j] - c), 0), 1));
+          const fc = f(xc);
+          if (fc < fv[n]) { simplex[n] = xc; fv[n] = fc; }
+          else for (let i = 1; i <= n; i++) {
+            simplex[i] = simplex[i].map((x, j) => simplex[0][j] + sigma * (x - simplex[0][j]));
+            fv[i] = f(simplex[i]);
+          }
+        }
+      }
+      const best = fv.indexOf(Math.min.apply(null, fv));
+      return { x: simplex[best], f: fv[best] };
+    }
+    const calibFromNorm = (u) => {
+      const c = {};
+      Object.keys(CALIB_RANGES).forEach((k, i) => {
+        const [lo, hi] = CALIB_RANGES[k];
+        c[k] = k === "B" ? Math.exp(Math.log(lo) + u[i] * (Math.log(hi) - Math.log(lo)))
+                         : lo + u[i] * (hi - lo);
+      });
+      return c;
+    };
+    const normFromCalib = (c) =>
+      Object.keys(CALIB_RANGES).map((k) => {
+        const [lo, hi] = CALIB_RANGES[k];
+        return k === "B" ? (Math.log(c[k]) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))
+                         : (c[k] - lo) / (hi - lo);
+      });
+    function fitCalib(observations, material, startCalib) {
+      // observations: [{settings, lab}] with lab observed under D65-ish light
+      const obj = (u) => {
+        const c = calibFromNorm(u);
+        let sum = 0;
+        for (const o of observations) {
+          const p = predict(o.settings, material, c, [0], false);
+          sum += deltaE00(p.lab_d65[0], o.lab);
+        }
+        return sum / observations.length;
+      };
+      const res = nelderMead(obj, normFromCalib(startCalib), 200);
+      return { calib: calibFromNorm(res.x), meanDE00: res.f };
+    }
+
+    return {
+      C: CONST, TAUS, LAM, ANGLES, CALIB_RANGES,
+      snapPulse, freqBounds, cutoffKhz, avgPowerW, pulseEnergyMJ, spotRadiusUm,
+      validate, energyState, temperatures, regime, ablationFluence,
+      thermalDose, oxideThicknessNm, phaseFractions, bruggeman, oxideMixtureNk,
+      stack, reflectance, reflectanceUnpol, spectrumToXyz, xyzToSrgb, xyzToLab,
+      labToSrgb, deltaE00, wavelengthToSrgb, lipssState, roughnessRaUm,
+      predict, bands, diffractedWavelengths, fan, fitCalib, calibFromNorm,
+      normFromCalib, substrateNk,
+    };
+  };
+})());
+
+/* Panel UI. PHY = physics engine factory; DATA = embedded data blob. */
+"use strict";
+const PHY_ENG = PHY(DATA);
+const $ = (id) => document.getElementById(id);
+const hex = (rgb) => "#" + rgb.map((x) => Math.round(255 * x).toString(16).padStart(2, "0")).join("");
+const TAUS = PHY_ENG.TAUS;
+
+// Pairs a free-typed number box with a range slider (or any control). Typing any
+// value works even when the slider itself only has coarse presets/steps; Enter or
+// blur commits (clamped to [min,max]); Escape or an unparsable value reverts.
+function wireTypedInput(boxEl, opts) {
+  const commit = () => {
+    const v0 = parseFloat(boxEl.value.trim());
+    if (!Number.isFinite(v0)) { opts.resync(); return; }
+    let v = v0;
+    if (opts.min !== undefined) v = Math.max(v, opts.min);
+    if (opts.max !== undefined) v = Math.min(v, opts.max);
+    if (opts.isInt) v = Math.round(v);
+    opts.onCommit(v);
+  };
+  boxEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { commit(); boxEl.blur(); }
+    else if (e.key === "Escape") { opts.resync(); boxEl.blur(); }
+  });
+  boxEl.addEventListener("blur", commit);
+  boxEl.addEventListener("focus", () => boxEl.select());
+}
+
+// ---------------- state ----------------
+const state = {
+  s: { power_pct: 30, speed_mm_s: 1000, freq_khz: 280, pulse_ns: 20,
+       interval_mm: 0.003, hatch_angle_deg: 0, passes: 1, defocus_mm: 0,
+       hatch_angle2_deg: null },
+  material: "304", illum: "D65", bands: false,
+  calib: Object.assign({}, DATA.calib_default),
+  alpha: 45,
+};
+const DEFAULT_S = Object.assign({}, state.s);
+
+// ---------------- controls ----------------
+const log = Math.log, exp = Math.exp;
+const CTLS = [
+  { key: "pulse_ns", lb: "Q-Pulse Width", ez: "Q Pulse Width", unit: "ns",
+    kind: "index", values: TAUS,
+    fmt: (v) => Number.isInteger(v) ? String(v) : v.toFixed(1),
+    tip: "How long each pulse lasts. Short pulses (2-9 ns) dump their energy into a ~0.1 um skin: hot, shallow, Fe-rich oxide. Long pulses (100-500 ns) heat ~1 um deep: gentler, Cr-rich oxide with cleaner interference colors. The M7 source has only these 16 waveforms - type any value and the panel will show what it actually snaps to." },
+  { key: "freq_khz", lb: "Frequency", ez: "Frequency", unit: "kHz",
+    kind: "log", min: 1, max: 4000, fmt: (v) => v >= 100 ? Math.round(v) : v.toFixed(1),
+    tip: "Pulses per second. With speed it sets the pulse pitch and how much heat accumulates between pulses. Each pulse width has a cut-off frequency: below it (red zone) the source holds peak power constant and quietly reduces average power." },
+  { key: "power_pct", lb: "Max Power", ez: "Power (%)", unit: "%",
+    kind: "lin", min: 0, max: 100, step: 0.5,
+    tip: "Percent of the 60 W rated average power; scales pulse energy and heating. The manual advises 10-75% and warns that sustained running above 80% shortens source life." },
+  { key: "speed_mm_s", lb: "Speed", ez: "Speed", unit: "mm/s",
+    kind: "log", min: 1, max: 7000, fmt: (v) => Math.round(v),
+    tip: "Scan speed of the beam. Slower means more pulses per spot and a larger accumulated dose, so thicker oxide and a later color in the gold-purple-blue sequence." },
+  { key: "interval_mm", lb: "Interval", ez: "Hatch Line Space", unit: "mm",
+    kind: "log", min: 0.001, max: 0.5, fmt: (v) => v.toFixed(4),
+    tip: "Spacing between hatch fill lines. Below the ~0.064 mm spot the lines overlap and multiply the dose. At a few micrometers the hatch itself acts as a diffraction grating - one of the angle-effect levers." },
+  { key: "hatch_angle_deg", lb: "Scan Angle", ez: "Hatch Angle", unit: "°",
+    kind: "lin", min: 0, max: 180, step: 1,
+    tip: "Direction of the hatch lines. Does not change the diffuse color, but rotates the diffraction fans in azimuth - the knob behind the angle-flip dual-image effect (two interleaved fields at 0 and 90 deg)." },
+  { key: "passes", lb: "Number of Passes", ez: "Loop Count", unit: "",
+    kind: "lin", min: 1, max: 10, step: 1,
+    tip: "How many times the whole pattern repeats. Dose adds up linearly - the same lever as slowing down, without changing pulse overlap or peak temperature." },
+  { key: "defocus_mm", lb: "Z Offset (defocus)", ez: "manual focus column", unit: "mm",
+    kind: "lin", min: -3, max: 3, step: 0.1,
+    tip: "Distance out of focus (this machine focuses manually via the Z column). Defocus enlarges the ~64 um spot, lowering fluence and softening every effect; some published recipes defocus on purpose." },
+];
+
+function sliderPos(c, v) {
+  if (c.kind === "index") return c.values.indexOf(PHY_ENG.snapPulse(v));
+  if (c.kind === "log") return 1000 * (log(v) - log(c.min)) / (log(c.max) - log(c.min));
+  return v;
+}
+function sliderVal(c, pos) {
+  if (c.kind === "index") return c.values[Math.round(pos)];
+  if (c.kind === "log") return exp(log(c.min) + (pos / 1000) * (log(c.max) - log(c.min)));
+  return parseFloat(pos);
+}
+function buildControls() {
+  const host = $("controls");
+  host.innerHTML = "";
+  for (const c of CTLS) {
+    const div = document.createElement("div");
+    div.className = "ctl";
+    const rmin = c.kind === "index" ? 0 : c.kind === "log" ? 0 : c.min;
+    const rmax = c.kind === "index" ? c.values.length - 1 : c.kind === "log" ? 1000 : c.max;
+    const rstep = c.kind === "index" ? 1 : c.kind === "log" ? 1 : c.step;
+    const helpIcon = c.tip
+      ? `<span class="help" tabindex="0" data-tip="${c.tip}" data-pos="below">?</span>`
+      : "";
+    div.innerHTML =
+      `<div class="row1"><label>${c.lb}${helpIcon} <span class="alias">${c.ez}</span></label>` +
+      `<span class="valwrap"><input type="text" class="valbox" id="val-${c.key}" ` +
+      `inputmode="decimal" autocomplete="off" spellcheck="false"><span class="unit">${c.unit}</span></span></div>` +
+      `<input type="range" id="in-${c.key}" min="${rmin}" max="${rmax}" step="${rstep}">` +
+      (c.key === "freq_khz" ? `<div class="freq-track" id="freq-track"></div>` : "") +
+      `<div class="hint" id="hint-${c.key}"></div>`;
+    host.appendChild(div);
+    const rangeEl = div.querySelector("input[type=range]");
+    const boxEl = div.querySelector(".valbox");
+    rangeEl.value = sliderPos(c, state.s[c.key]);
+    rangeEl.addEventListener("input", () => {
+      state.s[c.key] = sliderVal(c, parseFloat(rangeEl.value));
+      if (c.key === "pulse_ns") clampFreq();
+      update();
+    });
+    const absMin = c.kind === "index" ? Math.min.apply(null, c.values) : c.min;
+    const absMax = c.kind === "index" ? Math.max.apply(null, c.values) : c.max;
+    wireTypedInput(boxEl, {
+      min: absMin, max: absMax, isInt: c.key === "passes",
+      resync: refreshControlLabels,
+      onCommit: (v) => {
+        state.s[c.key] = v;
+        rangeEl.value = sliderPos(c, v);
+        if (c.key === "pulse_ns") clampFreq();
+        update();
+      },
+    });
+  }
+}
+function clampFreq() {
+  const [fmin, fmax] = PHY_ENG.freqBounds(state.s.pulse_ns);
+  if (state.s.freq_khz > fmax) state.s.freq_khz = fmax;
+  if (state.s.freq_khz < fmin) state.s.freq_khz = fmin;
+  const c = CTLS.find((x) => x.key === "freq_khz");
+  $("in-freq_khz").value = sliderPos(c, state.s.freq_khz);
+}
+function refreshControlLabels() {
+  for (const c of CTLS) {
+    const v = state.s[c.key];
+    const shown = c.fmt ? c.fmt(v) : (c.step && c.step >= 1 ? Math.round(v) : v.toFixed(1));
+    const box = $("val-" + c.key);
+    if (document.activeElement !== box) box.value = shown;
+  }
+  const tau = PHY_ENG.snapPulse(state.s.pulse_ns);
+  const f0 = PHY_ENG.cutoffKhz(tau), [fmin, fmax] = PHY_ENG.freqBounds(tau);
+  $("hint-pulse_ns").textContent = `16 real M7 waveforms; this one allows ${fmin}–${fmax} kHz, full power above ${f0} kHz`;
+  const cutpct = 100 * (log(f0) - log(1)) / (log(fmax) - log(1));
+  const track = $("freq-track");
+  if (track) track.style.setProperty("--cutpct", `${Math.min(cutpct, 100).toFixed(1)}%`);
+  $("hint-freq_khz").innerHTML =
+    `<span class="zone">red zone = below cut-off ${f0} kHz: average power collapses</span>`;
+  $("hint-power_pct").textContent = "manual advisory 10–75%; >80% sustained shortens source life";
+  $("hint-interval_mm").textContent = "spot Ø ≈ 64 µm at focus — intervals below ~0.064 mm overlap lines";
+}
+
+// ---------------- prediction + rendering ----------------
+let pred = null, bandTimer = null;
+function update() {
+  refreshControlLabels();
+  pred = PHY_ENG.predict(state.s, state.material, state.calib, PHY_ENG.ANGLES, false);
+  render();
+  if (state.bands) {
+    clearTimeout(bandTimer);
+    bandTimer = setTimeout(() => {
+      pred.bands_de00 = PHY_ENG.bands(state.s, state.material, state.calib,
+        PHY_ENG.ANGLES, pred.lab_d65);
+      renderSwatches();
+    }, 300);
+  }
+}
+
+function render() {
+  const badge = $("regime");
+  badge.className = "regime " + pred.regime;
+  badge.textContent = { oxide_color: "oxide color", melt_texture: "melt texture",
+    engrave_ablate: "engrave / ablate", no_effect: "no visible effect" }[pred.regime];
+  renderSwatches();
+  renderWarnings();
+  renderSpectrum();
+  renderDiffraction();
+  renderReadouts();
+}
+
+function renderSwatches() {
+  const host = $("swatches");
+  host.innerHTML = "";
+  const other = state.illum === "D65" ? "LED" : "D65";
+  pred.angles.forEach((th, i) => {
+    const d = document.createElement("div");
+    d.className = "sw";
+    const c = hex(pred.srgb[state.illum][i]);
+    const band = pred.bands_de00 ? `<div class="band">±ΔE ${pred.bands_de00[i].toFixed(0)}</div>` : "";
+    const oog = pred.oog[state.illum][i] ? `<span class="oog" title="out of sRGB gamut">!</span>` : "";
+    d.innerHTML = `<div class="chip" style="background:${c}">${oog}</div>` +
+      `<div class="ang">${th}°</div><div class="hex">${c}</div>${band}`;
+    host.appendChild(d);
+  });
+  const h2 = $("swatches2");
+  h2.innerHTML = "";
+  pred.angles.forEach((th, i) => {
+    const d = document.createElement("div");
+    d.innerHTML = `<div class="chip2" style="background:${hex(pred.srgb[other][i])}"></div>`;
+    h2.appendChild(d.firstChild);
+  });
+  const cap = document.createElement("div");
+  cap.className = "cap";
+  cap.textContent = `thin row: same angles under ${other === "D65" ? "daylight (D65)" : "LED shop light"}`;
+  h2.appendChild(cap);
+}
+
+function renderWarnings() {
+  const host = $("warnings");
+  host.innerHTML = "";
+  for (const w of pred.warnings) {
+    const kind = w.match(/^\[(\w+)\]/)[1];
+    const div = document.createElement("div");
+    div.className = kind;
+    div.textContent = w.replace(/^\[\w+\]\s*/, "");
+    host.appendChild(div);
+  }
+}
+
+// sequential single-hue ramp for angle series (angle = magnitude), light -> dark
+const ANGLE_RAMP = ["#cfe3f5", "#a8cdec", "#82b6e2", "#5f9dd3", "#417fba", "#2c5f96"];
+function renderSpectrum() {
+  const cv = $("spectrum"), ctx = cv.getContext("2d");
+  const W = cv.width = cv.clientWidth * 2, H = cv.height = 480;
+  ctx.scale(1, 1);
+  ctx.clearRect(0, 0, W, H);
+  const mL = 70, mR = 60, mT = 24, mB = 44;
+  const x = (lam) => mL + ((lam - 380) / 400) * (W - mL - mR);
+  const y = (R) => H - mB - R * (H - mT - mB);
+  ctx.strokeStyle = "#2c323c"; ctx.fillStyle = "#6d7684";
+  ctx.font = "20px system-ui"; ctx.lineWidth = 1;
+  for (let g = 0; g <= 1.0001; g += 0.25) {
+    ctx.beginPath(); ctx.moveTo(mL, y(g)); ctx.lineTo(W - mR, y(g)); ctx.stroke();
+    ctx.fillText(g.toFixed(2), 8, y(g) + 6);
+  }
+  for (let lam = 400; lam <= 780; lam += 100) {
+    ctx.fillText(`${lam}`, x(lam) - 18, H - 12);
+  }
+  ctx.fillText("nm", W - mR + 14, H - 12);
+  pred.R.forEach((row, i) => {
+    ctx.strokeStyle = ANGLE_RAMP[i]; ctx.lineWidth = 3;
+    ctx.beginPath();
+    DATA.lam.forEach((lam, k) => {
+      const px = x(lam), py = y(row[k]);
+      k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    if (i === 0 || i === pred.R.length - 1) {
+      ctx.fillStyle = ANGLE_RAMP[i];
+      ctx.fillText(`${pred.angles[i]}°`, W - mR + 6, y(row[row.length - 1]) + 6);
+      ctx.fillStyle = "#6d7684";
+    }
+  });
+}
+
+function renderDiffraction() {
+  const cv = $("diffraction"), ctx = cv.getContext("2d");
+  const W = cv.width = cv.clientWidth * 2, H = cv.height = 460;
+  ctx.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H - 40, Rr = Math.min(W / 2 - 40, H - 80);
+  // surface
+  ctx.strokeStyle = "#8b93a0"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(30, cy); ctx.lineTo(W - 30, cy); ctx.stroke();
+  // normal
+  ctx.strokeStyle = "#3a414d"; ctx.setLineDash([8, 8]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - Rr); ctx.stroke();
+  ctx.setLineDash([]);
+  const ray = (deg, len, color, wdt) => {
+    const a = ((90 - deg) * Math.PI) / 180;
+    ctx.strokeStyle = color; ctx.lineWidth = wdt;
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + len * Math.cos(a) * (deg < 0 ? 1 : 1), cy - len * Math.sin(a));
+    ctx.stroke();
+  };
+  const alpha = state.alpha;
+  ray(-alpha, Rr, "#e8eaed", 4);                 // incident (drawn left of normal)
+  ctx.font = "20px system-ui"; ctx.fillStyle = "#a8b0bb";
+  ctx.fillText("light", cx - Rr * Math.sin((alpha * Math.PI) / 180) - 55,
+               cy - Rr * Math.cos((alpha * Math.PI) / 180) + 0);
+  ray(alpha, Rr * 0.92, "#8b93a0", 3);           // specular
+  ctx.fillText("specular", cx + Rr * 0.92 * Math.sin((alpha * Math.PI) / 180) - 30,
+               cy - Rr * 0.92 * Math.cos((alpha * Math.PI) / 180) - 8);
+  // LIPSS fans m = +/-1
+  const cov = pred.lipss.coverage;
+  let drewFan = false;
+  if (cov > 0.02) {
+    for (const m of [1, -1]) {
+      const pts = PHY_ENG.fan(pred.lipss.period_um, alpha, m, 161);
+      for (const [b, lam] of pts) {
+        const rgb = PHY_ENG.wavelengthToSrgb(lam);
+        ctx.globalAlpha = Math.min(0.15 + 1.6 * cov, 0.9);
+        ray(b, Rr * 0.8, hex(rgb), 3);
+        ctx.globalAlpha = 1;
+        drewFan = true;
+      }
+    }
+  }
+  // hatch grating fan (only when interval acts as a visible grating)
+  const p_um = state.s.interval_mm * 1000;
+  if (p_um <= 5.0) {
+    for (let m = 1; m <= 8; m++) {
+      const pts = PHY_ENG.fan(p_um / 1000, alpha, m, 161);
+      for (const [b, lam] of pts) {
+        ctx.globalAlpha = 0.25 / Math.sqrt(m);
+        ray(b, Rr * 0.6, hex(PHY_ENG.wavelengthToSrgb(lam)), 2);
+        ctx.globalAlpha = 1;
+        drewFan = true;
+      }
+    }
+  }
+  $("diff-tag").textContent = pred.lipss.speculative && cov > 0.02
+    ? "LIPSS component speculative at these settings" : "";
+  $("diff-note").textContent = drewFan
+    ? `fans rotate with Scan Angle (${Math.round(state.s.hatch_angle_deg)}°); colors = wavelengths thrown per view angle`
+    : (cov <= 0.02 && p_um > 5
+      ? "no significant grating at these settings — color is thin-film interference only"
+      : "");
+}
+
+function renderReadouts() {
+  const e = pred.energy;
+  const rows = [
+    ["avg power", `${e.P_avg_W.toFixed(1)} W`,
+     "Average optical power actually emitted, after the cut-off rule. Below a waveform's cut-off frequency this is less than the power slider implies."],
+    ["pulse energy", `${(e.E_pulse_mJ * 1000).toFixed(1)} µJ`,
+     "Energy per pulse = average power / frequency, capped by the waveform's maximum (up to ~2 mJ for long pulses)."],
+    ["peak fluence F_p", `${e.F_p.toFixed(2)} J/cm²`,
+     "Energy density at the center of a single pulse (Gaussian peak). Drives the per-pulse temperature spike; the ablation boundary scales as the square root of pulse width."],
+    ["areal dose F_acc", `${e.F_acc.toFixed(0)} J/cm²`,
+     "Average energy per area = power / (speed x interval) x passes. Frequency-independent - two settings with equal dose but different pulse width still mark differently, which is exactly the MOPA advantage."],
+    ["pulse pitch", `${e.p_um.toFixed(2)} µm`,
+     "Distance between consecutive pulses along a scan line = speed / frequency."],
+    ["overlap along line", `${(100 * Math.max(e.phi_x, -1)).toFixed(0)} %`,
+     "How much consecutive spots overlap (spot is ~64 um at focus). Negative would mean gaps between pulses."],
+    ["pulses per spot", `${e.N_x.toFixed(0)}`,
+     "How many pulses hit a given point during one line pass."],
+    ["effective N per point", `${e.N_eff.toFixed(0)}`,
+     "Pulses per point including overlapping hatch lines and passes - the total dose multiplier the oxide integrates."],
+    ["spot Ø", `${(2 * e.w_um).toFixed(0)} µm`,
+     "Beam diameter at the work surface; grows with Z offset (defocus)."],
+    ["T floor / peak", `${Math.round(pred.T_floor_K)} / ${Math.round(pred.T_peak_K)} K`,
+     "Modeled background temperature between pulses / peak temperature during a pulse. Oxide growth is exponential in these, which is why small setting changes move colors a lot."],
+    ["absorptance @1064", pred.A_1064.toFixed(2),
+     "Fraction of the laser light absorbed. Cold polished steel ~0.40, rising toward ~0.8 as oxide grows - a self-reinforcing loop the model iterates."],
+    ["oxide thickness H", `${pred.H_nm.toFixed(0)} nm`,
+     "Predicted oxide film thickness. Roughly 20-130 nm spans the first interference order: gold, brown, purple, blue, cyan, then second-order yellow."],
+    ["roughness Ra", `${pred.Ra_um.toFixed(2)} µm`,
+     "Modeled surface roughness. Higher frequency smooths the melt; wide intervals and heavy dose roughen. Controls gloss more than hue."],
+    ["LIPSS coverage", `${(100 * pred.lipss.coverage).toFixed(0)} %${pred.lipss.speculative ? " (spec.)" : ""}`,
+     "Estimated area fraction covered by sub-micrometer ripples. Marginal with nanosecond pulses, so treated as speculative unless overlap, fluence and short pulses all line up."],
+    ["grating period", `${pred.lipss.period_um.toFixed(2)} µm`,
+     "Ripple spacing, close to the 1.064 um laser wavelength. Sets where the diffraction fan lands; a ~1 um grating spreads the whole visible band in first order."],
+  ];
+  $("readouts").innerHTML = rows.map(
+    ([k, v, tip]) => `<div><span class="k">${k}<span class="help" tabindex="0" data-tip="${tip}">?</span></span><span class="v">${v}</span></div>`).join("");
+  const ph = pred.phases;
+  $("phasebar").innerHTML =
+    `<div style="width:${100 * ph.cr2o3}%;background:#4f7d58"></div>` +
+    `<div style="width:${100 * ph.fe2o3}%;background:#8a5b47"></div>` +
+    `<div style="width:${100 * ph.fe3o4}%;background:#3f4552"></div>`;
+  $("Hband").textContent = `${pred.H_nm.toFixed(0)} nm`;
+}
+
+// ---------------- presets ----------------
+function buildPresets() {
+  const sel = $("presets");
+  sel.innerHTML = `<option value="">— pick a target effect or recipe —</option>`;
+  const groups = [];
+  const P = DATA.presets;
+  if (DATA.card && DATA.card.recipes) {
+    const g = document.createElement("optgroup");
+    g.label = "Manufacturer colour card (LightBurn, 60W-M7)";
+    DATA.card.recipes.forEach((r, i) => {
+      const o = document.createElement("option");
+      o.value = `card:${i}`;
+      o.textContent = `${r.name} — ${r.power_pct}% · ${r.speed_mm_s} mm/s · ${r.freq_khz} kHz · ${r.pulse_ns} ns · ${r.interval_mm} mm`;
+      g.appendChild(o);
+    });
+    groups.push(g);
+  }
+  if (P.named) {
+    const g = document.createElement("optgroup");
+    g.label = "Named colors (model-mined)";
+    for (const [name, arr] of Object.entries(P.named)) {
+      arr.slice(0, 1).forEach((p, j) => {
+        const o = document.createElement("option");
+        o.value = `named:${name}:${j}`;
+        o.textContent = `${name} (model ΔE ${p.dE_to_target})`;
+        g.appendChild(o);
+      });
+    }
+    groups.push(g);
+  }
+  if (P.creative) {
+    const g = document.createElement("optgroup");
+    g.label = "Creative effects — beyond flat logo fields";
+    const names = {
+      angle_flip_dual_image: "angle-flip dual image (rotate part → image swaps)",
+      iridescent_gradient: "iridescent gradient (smooth color ramp)",
+      hidden_watermark: "hidden watermark (appears when tilted)",
+      metallic_extremes: "metallic extremes (super-black / mirror)",
+    };
+    for (const k of Object.keys(P.creative)) {
+      const o = document.createElement("option");
+      o.value = `creative:${k}`;
+      o.textContent = names[k] || k;
+      g.appendChild(o);
+    }
+    groups.push(g);
+  }
+  groups.forEach((g) => sel.appendChild(g));
+  sel.addEventListener("change", applyPreset);
+}
+function applySettings(sd) {
+  for (const k of Object.keys(state.s)) if (k in sd) state.s[k] = sd[k];
+  for (const c of CTLS) $("in-" + c.key).value = sliderPos(c, state.s[c.key]);
+  clampFreq();
+  update();
+}
+function applyPreset() {
+  const v = $("presets").value;
+  $("preset-notes").textContent = "";
+  $("preset-extra").innerHTML = "";
+  if (!v) return;
+  const [kind, a, b] = v.split(":");
+  if (kind === "card") {
+    const r = DATA.card.recipes[+a];
+    applySettings({ power_pct: r.power_pct, speed_mm_s: r.speed_mm_s,
+      freq_khz: r.freq_khz, pulse_ns: r.pulse_ns, interval_mm: r.interval_mm,
+      passes: r.passes });
+    $("preset-notes").textContent =
+      "Manufacturer recipe. Note: the card file requests a pulse width the M7 source " +
+      "doesn't have in some rows — the panel snaps to the real waveform and predicts that.";
+  } else if (kind === "named") {
+    const p = DATA.presets.named[a][+b];
+    applySettings(p.settings);
+    $("preset-notes").textContent =
+      `Mined from an 8000-point sweep of the valid input space; closest robust match to "${a}".`;
+  } else if (kind === "creative") {
+    const c = DATA.presets.creative[a];
+    $("preset-notes").textContent = c.notes || "";
+    if (a === "iridescent_gradient") {
+      applySettings(c.base_settings);
+      const ramp = document.createElement("div");
+      ramp.className = "ramp";
+      c.power_ramp.forEach((st) => {
+        const d = document.createElement("div");
+        d.style.background = hex(st.srgb);
+        d.title = `${st.power_pct}% → H ${st.H_nm} nm`;
+        ramp.appendChild(d);
+      });
+      $("preset-extra").appendChild(ramp);
+      const cap = document.createElement("div");
+      cap.className = "notes";
+      cap.style.marginTop = "4px";
+      cap.textContent = `power ${c.power_ramp[0].power_pct}% → ${c.power_ramp[c.power_ramp.length - 1].power_pct}%, hover ramp for H`;
+      $("preset-extra").appendChild(cap);
+    } else if (a === "angle_flip_dual_image") {
+      applySettings(c.field_A);
+      addAB("field A (0°)", c.field_A, "field B (90°)", c.field_B);
+    } else if (a === "hidden_watermark") {
+      applySettings(c.background);
+      addAB("background", c.background, "watermark", c.watermark);
+      $("preset-notes").textContent += `\nPredicted ΔE00: ${c.dE_at_normal} head-on → ${c.dE_at_75deg} at 75°.`;
+    } else if (a === "metallic_extremes") {
+      applySettings(c.super_black.settings);
+      addAB("super-black", c.super_black.settings,
+            "mirror-bright", c.mirror_bright ? c.mirror_bright.settings : null);
+    }
+  }
+}
+function addAB(nameA, sA, nameB, sB) {
+  const div = document.createElement("div");
+  div.className = "btnrow";
+  const bA = document.createElement("button");
+  bA.textContent = `apply ${nameA}`;
+  bA.onclick = () => applySettings(sA);
+  div.appendChild(bA);
+  if (sB) {
+    const bB = document.createElement("button");
+    bB.textContent = `apply ${nameB}`;
+    bB.onclick = () => applySettings(sB);
+    div.appendChild(bB);
+  }
+  $("preset-extra").appendChild(div);
+}
+
+// ---------------- calibration ----------------
+function buildCalib() {
+  const host = $("calib-rows");
+  host.innerHTML = "";
+  DATA.card.recipes.forEach((r, i) => {
+    const s = { power_pct: r.power_pct, speed_mm_s: r.speed_mm_s, freq_khz: r.freq_khz,
+      pulse_ns: r.pulse_ns, interval_mm: r.interval_mm, passes: r.passes,
+      hatch_angle_deg: 0, defocus_mm: 0, hatch_angle2_deg: null };
+    const p = PHY_ENG.predict(s, state.material, state.calib, [0], false);
+    const row = document.createElement("div");
+    row.className = "calrow";
+    row.innerHTML = `<b>${r.name}</b>` +
+      `<span class="params">${r.power_pct}% · ${r.speed_mm_s} mm/s · ${r.freq_khz} kHz · ${r.pulse_ns} ns · ${r.interval_mm} mm</span>` +
+      `<input type="color" id="cal-c-${i}" value="${hex(p.srgb.D65[0])}">` +
+      `<input type="checkbox" id="cal-u-${i}" checked>`;
+    host.appendChild(row);
+  });
+  buildCalibSliders();
+}
+const CAL_LABELS = { B: "oxide growth rate B", T_A: "activation temp T_A",
+  eta_heat: "heat retention η", porosity: "cap porosity",
+  w_interference: "interference vs pigment", k_CrFe: "Cr/Fe partition" };
+const CAL_TIPS = {
+  B: "Effective oxide growth-rate prefactor (Wagner law). A laser-regime value - transient melt-assisted oxidation runs orders of magnitude faster than furnace kinetics. Scales all thicknesses up or down together.",
+  T_A: "Activation temperature of oxide growth - how steeply growth responds to temperature. Higher means colors bunch up near the hot settings.",
+  eta_heat: "Fraction of absorbed pulse energy retained as heat (the rest is lost to plume, radiation, ejecta). Literature: ~0.4 for ps pulses, 0.6-0.9 for ns.",
+  porosity: "Air fraction of the outer third of the oxide film. More porosity lowers its refractive index and strengthens the color shift with viewing angle - a key part of the gold-to-blue flip.",
+  w_interference: "Blend between structural (thin-film interference) color and the intrinsic pigment color of the oxides. The literature genuinely disagrees on which dominates, so it is a slider, not an assumption.",
+  k_CrFe: "Shifts the oxide phase mix between Cr-rich (transparent, clean interference colors) and Fe-rich (darker, more pigment-like).",
+};
+function buildCalibSliders() {
+  const host = $("calib-sliders");
+  host.innerHTML = "<div class='notes' style='margin-bottom:6px'>Model constants (drag to explore; Fit sets them):</div>";
+  for (const k of Object.keys(PHY_ENG.CALIB_RANGES)) {
+    const [lo, hi] = PHY_ENG.CALIB_RANGES[k];
+    const div = document.createElement("div");
+    div.className = "ctl";
+    div.innerHTML = `<div class="row1"><label>${CAL_LABELS[k]}` +
+      `<span class="help" tabindex="0" data-tip="${CAL_TIPS[k]}">?</span></label>` +
+      `<input type="text" class="valbox wide" id="cval-${k}" inputmode="decimal" ` +
+      `autocomplete="off" spellcheck="false"></div>` +
+      `<input type="range" id="cin-${k}" min="0" max="1000" step="1">`;
+    host.appendChild(div);
+    const rangeEl = div.querySelector("input[type=range]");
+    const boxEl = div.querySelector(".valbox");
+    const toPos = (v) => k === "B"
+      ? 1000 * (log(v) - log(lo)) / (log(hi) - log(lo))
+      : 1000 * (v - lo) / (hi - lo);
+    const toVal = (p) => k === "B"
+      ? exp(log(lo) + (p / 1000) * (log(hi) - log(lo)))
+      : lo + (p / 1000) * (hi - lo);
+    rangeEl.value = toPos(state.calib[k]);
+    rangeEl.addEventListener("input", () => {
+      state.calib[k] = toVal(parseFloat(rangeEl.value));
+      refreshCalibLabels();
+      update();
+    });
+    wireTypedInput(boxEl, {
+      min: lo, max: hi,
+      resync: refreshCalibLabels,
+      onCommit: (v) => {
+        state.calib[k] = v;
+        rangeEl.value = toPos(v);
+        refreshCalibLabels();
+        update();
+      },
+    });
+  }
+  refreshCalibLabels();
+}
+function refreshCalibLabels() {
+  for (const k of Object.keys(PHY_ENG.CALIB_RANGES)) {
+    const v = state.calib[k];
+    const box = $("cval-" + k);
+    if (document.activeElement !== box) {
+      box.value = k === "B" ? v.toExponential(2) : k === "T_A" ? Math.round(v) : v.toFixed(3);
+    }
+  }
+}
+function hexToLab(h) {
+  const rgb = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const lin = rgb.map((x) => (x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
+  const Mi = [[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]];
+  const xyz = Mi.map((row) => 100 * (row[0] * lin[0] + row[1] * lin[1] + row[2] * lin[2]));
+  return PHY_ENG.xyzToLab(xyz, "D65");
+}
+function runFit() {
+  const obs = [];
+  DATA.card.recipes.forEach((r, i) => {
+    if (!$("cal-u-" + i).checked) return;
+    obs.push({
+      settings: { power_pct: r.power_pct, speed_mm_s: r.speed_mm_s, freq_khz: r.freq_khz,
+        pulse_ns: r.pulse_ns, interval_mm: r.interval_mm, passes: r.passes,
+        hatch_angle_deg: 0, defocus_mm: 0, hatch_angle2_deg: null },
+      lab: hexToLab($("cal-c-" + i).value),
+    });
+  });
+  if (obs.length < 4) { $("fit-status").textContent = "need at least 4 patches"; return; }
+  $("fit-status").textContent = "fitting… (a few seconds)";
+  setTimeout(() => {
+    const res = PHY_ENG.fitCalib(obs, state.material, state.calib);
+    state.calib = Object.assign({}, state.calib, res.calib);
+    buildCalibSliders();
+    update();
+    $("fit-status").textContent =
+      `fit done — mean ΔE00 over ${obs.length} patches: ${res.meanDE00.toFixed(2)} ` +
+      (res.meanDE00 < 5 ? "(good)" : "(model limits reached — trust trends over absolutes)");
+  }, 30);
+}
+
+// ---------------- top bar + misc ----------------
+function wire() {
+  $("material").addEventListener("change", (e) => { state.material = e.target.value; update(); });
+  $("illum").addEventListener("change", (e) => { state.illum = e.target.value; update(); });
+  $("bands").addEventListener("change", (e) => { state.bands = e.target.checked; update(); });
+  const alphaRange = $("alpha-range"), alphaBox = $("alpha-val");
+  alphaRange.value = state.alpha;
+  alphaBox.value = state.alpha;
+  alphaRange.addEventListener("input", () => {
+    state.alpha = parseFloat(alphaRange.value);
+    alphaBox.value = state.alpha;
+    renderDiffraction();
+  });
+  wireTypedInput(alphaBox, {
+    min: 0, max: 85,
+    resync: () => { alphaBox.value = state.alpha; },
+    onCommit: (v) => {
+      state.alpha = v;
+      alphaRange.value = v;
+      alphaBox.value = v;
+      renderDiffraction();
+    },
+  });
+  $("fit-btn").addEventListener("click", runFit);
+  $("calib-reset").addEventListener("click", () => {
+    state.calib = Object.assign({}, DATA.calib_default);
+    buildCalibSliders(); update();
+    $("fit-status").textContent = "constants reset to literature defaults";
+  });
+  $("calib-export").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ calib: state.calib, material: state.material }, null, 1)],
+      { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "mopa_calibration.json";
+    a.click();
+  });
+  $("calib-import").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    f.text().then((t) => {
+      const j = JSON.parse(t);
+      state.calib = Object.assign({}, DATA.calib_default, j.calib || j);
+      buildCalibSliders(); update();
+      $("fit-status").textContent = "calibration imported";
+    });
+  });
+  $("copy-settings").addEventListener("click", () => {
+    const s = state.s, tau = PHY_ENG.snapPulse(s.pulse_ns);
+    const txt = `LightBurn: Power ${s.power_pct.toFixed(1)}% | Speed ${Math.round(s.speed_mm_s)} mm/s | ` +
+      `Freq ${s.freq_khz >= 100 ? Math.round(s.freq_khz) : s.freq_khz.toFixed(1)} kHz | Q-Pulse ${tau} ns | ` +
+      `Interval ${s.interval_mm.toFixed(4)} mm | Angle ${Math.round(s.hatch_angle_deg)}° | ` +
+      `Passes ${s.passes} | Z ${s.defocus_mm.toFixed(1)} mm`;
+    navigator.clipboard && navigator.clipboard.writeText(txt);
+    $("copy-settings").textContent = "Copied ✓";
+    setTimeout(() => ($("copy-settings").textContent = "Copy settings"), 1200);
+  });
+  $("reset-settings").addEventListener("click", () => applySettings(DEFAULT_S));
+}
+
+buildControls();
+buildPresets();
+buildCalib();
+wire();
+update();
+
+</script>
+</body>
+</html>

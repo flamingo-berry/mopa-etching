@@ -5,6 +5,17 @@ regime boundaries) of engraving average-content stainless steel with an OmTech
 LYF-60W (60 W JPT M7-family MOPA fiber laser, 1064 nm), so you can anticipate
 results without exhaustively marking test strips.
 
+## Deliverables
+
+- `artifacts/dist/mopa_panel.html` — the control panel. One self-contained file,
+  no network, opens in any browser. Sliders mirror LightBurn names (EZCad aliases
+  shown); the predicted view shows color swatches at six viewing angles under
+  daylight/LED, spectral reflectance, a diffraction diagram, regime badge, and
+  derived quantities. A preset dropdown carries the manufacturer colour-card
+  recipes, model-mined named colors, and four creative effects.
+- `src/mopa/` — the Python physics engine (ground truth). The JS in the panel is
+  a function-for-function mirror, parity-tested to ~1e-12.
+
 ## Model (5 layers)
 
 A energy bookkeeping (exact) -> B thermal (analytic, softened) -> C surface state
