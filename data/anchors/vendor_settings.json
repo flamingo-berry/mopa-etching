@@ -1,0 +1,47 @@
+{
+ "provenance": "third-party vendor charts (envelope/regime anchors only, never fit): Maker's Chest (JPT M7, 304/316), Tyvok, gweike; see research notes",
+ "rows": [
+  {
+   "label": "black_anneal",
+   "pulse_ns": 150,
+   "freq_khz": 30,
+   "speed_mm_s": 450,
+   "power_pct": 70,
+   "interval_mm": 0.04,
+   "passes": 1,
+   "expect": {
+    "regime": "oxide",
+    "family": "black/dark",
+    "Lstar_max": 45
+   }
+  },
+  {
+   "label": "gold",
+   "pulse_ns": 60,
+   "freq_khz": 300,
+   "speed_mm_s": 300,
+   "power_pct": 50,
+   "interval_mm": 0.06,
+   "passes": 1,
+   "expect": {
+    "regime": "oxide",
+    "family": "gold",
+    "bstar_min": 10
+   }
+  },
+  {
+   "label": "blue",
+   "pulse_ns": 6,
+   "freq_khz": 800,
+   "speed_mm_s": 350,
+   "power_pct": 40,
+   "interval_mm": 0.06,
+   "passes": 1,
+   "expect": {
+    "regime": "oxide",
+    "family": "blue",
+    "bstar_max": 0
+   }
+  }
+ ]
+}

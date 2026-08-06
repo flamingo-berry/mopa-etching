@@ -1,0 +1,114 @@
+{
+ "provenance": "LightBurn Colour Card (manufacturer download, user upload), Colour60W-M7.lbrn2",
+ "note": "12 recipes intended to produce distinct colors on stainless with a 60W JPT M7. Pulse widths 8/10/55 ns are NOT valid M7 waveforms - source snaps silently.",
+ "recipes": [
+  {
+   "name": "C00",
+   "power_pct": 10.0,
+   "speed_mm_s": 500.0,
+   "freq_khz": 200.0,
+   "pulse_ns": 20.0,
+   "interval_mm": 0.0012,
+   "passes": 1
+  },
+  {
+   "name": "C01",
+   "power_pct": 65.0,
+   "speed_mm_s": 1000.0,
+   "freq_khz": 120.0,
+   "pulse_ns": 8.0,
+   "interval_mm": 0.003,
+   "passes": 1
+  },
+  {
+   "name": "C02",
+   "power_pct": 28.0,
+   "speed_mm_s": 1000.0,
+   "freq_khz": 260.0,
+   "pulse_ns": 60.0,
+   "interval_mm": 0.003,
+   "passes": 1
+  },
+  {
+   "name": "C03",
+   "power_pct": 15.0,
+   "speed_mm_s": 1000.0,
+   "freq_khz": 280.0,
+   "pulse_ns": 20.0,
+   "interval_mm": 0.002,
+   "passes": 1
+  },
+  {
+   "name": "C04",
+   "power_pct": 30.0,
+   "speed_mm_s": 1000.0,
+   "freq_khz": 280.0,
+   "pulse_ns": 20.0,
+   "interval_mm": 0.003,
+   "passes": 1
+  },
+  {
+   "name": "C05",
+   "power_pct": 28.0,
+   "speed_mm_s": 1000.0,
+   "freq_khz": 260.0,
+   "pulse_ns": 60.0,
+   "interval_mm": 0.003,
+   "passes": 1
+  },
+  {
+   "name": "C06",
+   "power_pct": 30.0,
+   "speed_mm_s": 1000.0,
+   "freq_khz": 300.0,
+   "pulse_ns": 20.0,
+   "interval_mm": 0.002,
+   "passes": 1
+  },
+  {
+   "name": "C07",
+   "power_pct": 25.0,
+   "speed_mm_s": 900.0,
+   "freq_khz": 350.0,
+   "pulse_ns": 55.0,
+   "interval_mm": 0.003,
+   "passes": 1
+  },
+  {
+   "name": "C08",
+   "power_pct": 30.0,
+   "speed_mm_s": 900.0,
+   "freq_khz": 300.0,
+   "pulse_ns": 20.0,
+   "interval_mm": 0.002,
+   "passes": 1
+  },
+  {
+   "name": "C09",
+   "power_pct": 25.0,
+   "speed_mm_s": 1000.0,
+   "freq_khz": 260.0,
+   "pulse_ns": 60.0,
+   "interval_mm": 0.003,
+   "passes": 1
+  },
+  {
+   "name": "C25",
+   "power_pct": 10.0,
+   "speed_mm_s": 800.0,
+   "freq_khz": 200.0,
+   "pulse_ns": 10.0,
+   "interval_mm": 0.0012,
+   "passes": 1
+  },
+  {
+   "name": "C29900",
+   "power_pct": 85.0,
+   "speed_mm_s": 1000.0,
+   "freq_khz": 220.0,
+   "pulse_ns": 9.0,
+   "interval_mm": 0.006,
+   "passes": 1
+  }
+ ]
+}
