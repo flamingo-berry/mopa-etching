@@ -183,6 +183,8 @@ progress { width: 100%; height: 6px; }
           <label><input type="radio" name="mode" value="full" checked> full color</label>
           <label><input type="radio" name="mode" value="dual"> dual view (angle reveal)</label>
           <label><input type="radio" name="mode" value="irid"> iridescent</label>
+          <label><input type="radio" name="mode" value="cmy"> CMY cycle
+            <span class="help" tabindex="0" data-tip="One color image is separated into cyan / magenta / yellow (optionally black) channels. Each channel is marked with settings chosen so that head-on it shows its own hue, and at the chosen tilt angle the hues rotate one step: cyan reads magenta, magenta reads yellow, yellow reads cyan. Tilting the part cycles the whole image's colors." data-pos="below">?</span></label>
         </div>
 
         <div class="modebox" id="box-full">
@@ -244,6 +246,40 @@ progress { width: 100%; height: 6px; }
             </select>
             <span class="help" tabindex="0" data-tip="One grayscale layer in LightBurn grayscale image mode: pixel gray drives power, power drives oxide thickness, thickness drives the interference color ramp. Head-on the image renders through the gold-purple-blue ramp; tilting slides every tone backward through it - a full-image shimmer." data-pos="below">?</span>
           </div>
+        </div>
+        <div class="modebox" id="box-cmy" style="display:none">
+          <div class="optrow">tilt &theta;
+            <span class="valwrap"><input type="text" class="valbox" id="cmy-theta" value="60"><span class="unit">°</span></span>
+            <span class="help" tabindex="0" data-tip="Viewing angle from the surface normal at which the color cycle completes: at 0 deg each channel shows its own hue; at theta each shows the next one (C to M, M to Y, Y to C). Tilting from 0 to theta sweeps the cycle. 45-75 deg is the practical range; larger theta gives a stronger, more reliable shift. At 45/60/75 deg the search uses the baked atlas instantly; other angles trigger a one-time recompute (progress bar)." data-pos="below">?</span>
+          </div>
+          <div class="optrow">intensity <select id="cmy-intensity">
+              <option value="halftone" selected>halftone coverage (dot density)</option>
+              <option value="ramp">quantized tone ramp</option>
+              <option value="threshold">binary threshold</option>
+            </select>
+            <span class="help" tabindex="0" data-tip="What a channel's strength means on the metal. Halftone coverage: fraction of dots marked at full hue - hue exact at both angles, intensity is dot density (newsprint style). Quantized tone ramp: N levels interpolating steel toward the hue, each level's settings searched so it ALSO lands on the cycled hue at theta - smoother, but weak tones cycle less reliably. Binary threshold: above the cutoff marks at full strength (slider sets the cutoff)." data-pos="below">?</span>
+            <span id="cmy-ramp-box" style="display:none">levels
+              <span class="valwrap"><input type="text" class="valbox" id="cmy-levels" value="4"></span></span>
+            <span id="cmy-thresh-box" style="display:none">cutoff
+              <input type="range" id="cmy-thresh" min="5" max="95" step="1" value="50" style="width:110px">
+              <span id="cmy-thresh-val">50%</span></span>
+          </div>
+          <div class="optrow">dots <select id="cmy-dither">
+              <option value="diffusion" selected>error diffusion</option>
+              <option value="benday">Ben Day dot screens</option>
+            </select>
+            <span class="help" tabindex="0" data-tip="How overlapping channels share pixels (a spot can only be burned once, so the separations must become disjoint). Error diffusion: proportional per-pixel assignment, blends read smoothly. Ben Day: classic round dot screens at the print screen angles (C 15, M 75, Y 0, K 45 deg) - the comic-book look. Ignored in tone-ramp mode, where the strongest channel owns each pixel." data-pos="below">?</span>
+            <span id="cmy-cell-box" style="display:none">cell
+              <span class="valwrap"><input type="text" class="valbox" id="cmy-cell" value="4"></span> px</span>
+          </div>
+          <div class="optrow">black (K) <select id="cmy-k">
+              <option value="black" selected>stays black</option>
+              <option value="mirror">mirror-bright remelt</option>
+              <option value="none">no K — CMY only</option>
+            </select>
+            <span class="help" tabindex="0" data-tip="Optional fourth channel extracted as min(C,M,Y). Stays black: magnetite-rich light-trapping recipe, dark and angle-stable - anchors the image while CMY cycle around it. Mirror-bright: light remelt polish; the diffuse preview shows it tan, but on metal it reads as bright specular steel that flashes at the mirror angle (always marked full-strength). No K: three channels only." data-pos="below">?</span>
+          </div>
+          <div class="status" id="cmy-status"></div>
         </div>
 
         <div class="status" id="mode-status"></div>
@@ -866,6 +902,8 @@ const state = {
   baseColor: "#b03080", baseChan: "m", revealSrc: "chan", revealChan: "c",
   revealAng: 60, encoder: "pairs", KL: 5,
   iridChan: "lum",
+  cmyTheta: 60, cmyIntensity: "halftone", cmyLevels: 4, cmyThresh: 0.5,
+  cmyDither: "diffusion", cmyCell: 4, cmyK: "black",
   result: null,   // {layers, gridW, gridH, previews, notes}
 };
 
@@ -1326,6 +1364,329 @@ async function encodeIridescent() {
     previews: pv, previewOrder: ["original", "head_on", "tilted_60"] };
 }
 
+// ------------------------------------------------ CMY cycle mode
+// One color image -> C/M/Y(/K) separations. The three chromatic channels get
+// settings picked so each shows its own hue head-on AND lands on the NEXT
+// channel's hue at tilt theta (C->M->Y->C). This rides the thin-film blue-shift:
+// tilting walks every point backward through the interference thickness ramp,
+// so cyan (1st-order cyan) falls back through blue to purple/magenta, magenta
+// (1st-order purple) falls back to gold/yellow, and yellow (2nd-order yellow)
+// falls back through pale green to cyan - one shared physical shift, three hues.
+const CMY_ROLES = ["c", "m", "y"];
+const CMY_NEXT = { c: "m", m: "y", y: "c" };
+// muted in-gamut Lab anchors for the head-on channel hues (steel oxide gamut)
+const CMY_ANCHORS = { c: [52, -16, -30], m: [45, 26, -24], y: [70, 4, 44] };
+const CMY_STEEL = [76, 0.5, 4];
+const CMY_SCREEN_DEG = { c: 15, m: 75, y: 0, k: 45 }; // classic print screen angles
+const CMY_NAMES = { c: "cyan", m: "magenta", y: "yellow", k: "black" };
+
+let cmyCache = { key: "", labs: null };
+async function cmyAtlasLabs(theta) {
+  const key = [theta, state.material, calibCustom ? JSON.stringify(calib) : "d"].join("|");
+  if (cmyCache.key === key) return cmyCache.labs;
+  const ai = ATL_ANGLES.indexOf(theta);
+  let labs;
+  if (ai >= 0) {
+    labs = atlas.map((e) => [e.labs[0], e.labs[ai]]);
+  } else {
+    labs = new Array(atlas.length);
+    const busy = $("busy");
+    busy.style.display = "block";
+    for (let i = 0; i < atlas.length; i++) {
+      const p = PHY_ENG.predict(atlas[i].settings, state.material, calib, [0, theta], false);
+      labs[i] = [p.lab_d65[0], p.lab_d65[1]];
+      if (i % 60 === 0) {
+        busy.value = (100 * i) / atlas.length;
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    }
+    busy.style.display = "none";
+  }
+  cmyCache = { key, labs };
+  return labs;
+}
+
+// pick the settings triple: a constrained cyclic search. Each role's pool is
+// entries whose head-on hue sits in that role's hue sector with enough chroma;
+// the cost is the three cycle links (role@theta vs next-role@0, hue-weighted)
+// plus a mild pull toward the ideal anchors. Pure anchor-matching gives vivid
+// hues with a ragged cycle; pure cycle-matching gives a perfect cycle of muddy
+// near-metamers - the sector/chroma/separation constraints hold the middle.
+const cmyHueOf = (l) => ((Math.atan2(l[2], l[1]) * 180) / Math.PI + 360) % 360;
+const cmyHueDist = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+// hue-focused link metric: compress lightness so "reads as that hue" dominates
+const cmyLinkD = (a, b) => PHY_ENG.deltaE00(
+  [50 + 0.3 * (a[0] - 50), a[1], a[2]], [50 + 0.3 * (b[0] - 50), b[1], b[2]])
+  + 0.15 * Math.abs(a[0] - b[0]);
+
+function cmyPickTriple(labs) {
+  const anchorHue = {};
+  for (const r of CMY_ROLES) anchorHue[r] = cmyHueOf(CMY_ANCHORS[r]);
+  const attempt = ({ sector, minChroma, minSep }) => {
+    const pools = {};
+    for (const r of CMY_ROLES) {
+      pools[r] = [];
+      for (let i = 0; i < labs.length; i++) {
+        const l0 = labs[i][0];
+        if (Math.hypot(l0[1], l0[2]) < minChroma) continue;
+        if (cmyHueDist(cmyHueOf(l0), anchorHue[r]) > sector) continue;
+        pools[r].push(i);
+      }
+      if (!pools[r].length) return null;
+    }
+    let best = null, bs = 1e9;
+    for (const a of pools.c) {
+      const bcands = pools.m.map((b) => [cmyLinkD(labs[a][1], labs[b][0]), b])
+        .sort((x, y) => x[0] - y[0]).slice(0, 10);
+      for (const [dab, b] of bcands) {
+        if (PHY_ENG.deltaE00(labs[a][0], labs[b][0]) < minSep) continue;
+        const ccands = pools.y.map((c) => [cmyLinkD(labs[b][1], labs[c][0]), c])
+          .sort((x, y) => x[0] - y[0]).slice(0, 10);
+        for (const [dbc, c] of ccands) {
+          if (PHY_ENG.deltaE00(labs[b][0], labs[c][0]) < minSep
+            || PHY_ENG.deltaE00(labs[c][0], labs[a][0]) < minSep) continue;
+          const dca = cmyLinkD(labs[c][1], labs[a][0]);
+          const anch = PHY_ENG.deltaE00(labs[a][0], CMY_ANCHORS.c)
+            + PHY_ENG.deltaE00(labs[b][0], CMY_ANCHORS.m)
+            + PHY_ENG.deltaE00(labs[c][0], CMY_ANCHORS.y);
+          const cost = dab + dbc + dca + 0.3 * anch;
+          if (cost < bs) { bs = cost; best = { c: a, m: b, y: c }; }
+        }
+      }
+    }
+    return best;
+  };
+  // relax progressively if the (possibly calibrated) gamut can't fill a sector
+  for (const cfg of [{ sector: 55, minChroma: 15, minSep: 15 },
+                     { sector: 70, minChroma: 10, minSep: 10 },
+                     { sector: 180, minChroma: 0, minSep: 5 }]) {
+    const p = attempt(cfg);
+    if (p) { p.relaxed = cfg.sector > 55; return p; }
+  }
+  return null;
+}
+
+function cmySeparate(data, n, useK) {
+  const sep = { c: new Float32Array(n), m: new Float32Array(n),
+    y: new Float32Array(n), k: new Float32Array(n) };
+  for (let i = 0; i < n; i++) {
+    let c = 1 - data[4 * i] / 255, m = 1 - data[4 * i + 1] / 255, y = 1 - data[4 * i + 2] / 255;
+    if (useK) {
+      const k = Math.min(c, m, y), d = 1 - k;
+      sep.k[i] = k;
+      c = d > 1e-6 ? (c - k) / d : 0;
+      m = d > 1e-6 ? (m - k) / d : 0;
+      y = d > 1e-6 ? (y - k) / d : 0;
+    }
+    sep.c[i] = c; sep.m[i] = m; sep.y[i] = y;
+  }
+  return sep;
+}
+
+// vector error diffusion: each pixel becomes steel or ONE full-strength channel;
+// the residual coverage error diffuses so blends become interleaved dots
+function cmyAssignDiffusion(sep, W, H, chans) {
+  const n = W * H, nc = chans.length;
+  const work = new Float32Array(n * nc);
+  for (let i = 0; i < n; i++) {
+    let s = 0;
+    for (let c = 0; c < nc; c++) { const v = sep[chans[c]][i]; work[i * nc + c] = v; s += v; }
+    if (s > 1) for (let c = 0; c < nc; c++) work[i * nc + c] /= s;
+  }
+  const out = new Int8Array(n).fill(-1);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      let bi = -1, bd = 0;
+      for (let c = 0; c < nc; c++) { const v = work[i * nc + c]; bd += v * v; }
+      for (let c = 0; c < nc; c++) {
+        let d = 0;
+        for (let c2 = 0; c2 < nc; c2++) {
+          const v = work[i * nc + c2] - (c2 === c ? 1 : 0);
+          d += v * v;
+        }
+        if (d < bd) { bd = d; bi = c; }
+      }
+      out[i] = bi;
+      const push = (xx, yy, f) => {
+        if (xx < 0 || xx >= W || yy >= H) return;
+        const j = (yy * W + xx) * nc;
+        for (let c = 0; c < nc; c++) work[j + c] += (work[i * nc + c] - (bi === c ? 1 : 0)) * f;
+      };
+      push(x + 1, y, 7 / 16); push(x - 1, y + 1, 3 / 16);
+      push(x, y + 1, 5 / 16); push(x + 1, y + 1, 1 / 16);
+    }
+  }
+  return out;
+}
+
+// Ben Day: AM dot screens, one rotated square grid per channel, round dots whose
+// area tracks the channel value; where dots collide the stronger channel wins
+function cmyAssignBenday(sep, W, H, chans, cellPx) {
+  const out = new Int8Array(W * H).fill(-1);
+  for (let ci = 0; ci < chans.length; ci++) {
+    const ch = chans[ci];
+    const a = (CMY_SCREEN_DEG[ch] * Math.PI) / 180;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const v = sep[ch][i];
+        if (v <= 0.01) continue;
+        const u = (x * ca + y * sa) / cellPx, w = (-x * sa + y * ca) / cellPx;
+        const du = u - Math.round(u), dw = w - Math.round(w);
+        const rad = v >= 0.95 ? 1.0 : Math.sqrt(v / Math.PI); // area fraction = v; >=95% floods the cell
+        if (du * du + dw * dw <= rad * rad) {
+          if (out[i] === -1 || v > sep[chans[out[i]]][i]) out[i] = ci;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function cmyOwnerArgmax(sep, n, chans, KL) {
+  const out = new Int8Array(n).fill(-1);
+  const floor = 1 / (2 * KL);
+  for (let i = 0; i < n; i++) {
+    let bi = -1, bv = floor;
+    for (let c = 0; c < chans.length; c++) {
+      const v = sep[chans[c]][i];
+      if (v > bv) { bv = v; bi = c; }
+    }
+    out[i] = bi;
+  }
+  return out;
+}
+
+const cmyLerpLab = (a, b, t) => [0, 1, 2].map((j) => a[j] + t * (b[j] - a[j]));
+// tone-ramp level: closest entry to (steel->role hue at t) head-on AND
+// (steel->next hue at t) tilted, so mid-tones cycle coherently too
+function cmyRampEntry(labs, roleLab0, nextLab0, t) {
+  const t0 = cmyLerpLab(CMY_STEEL, roleLab0, t);
+  const tt = cmyLerpLab(CMY_STEEL, nextLab0, t);
+  let bi = 0, bs = 1e9;
+  for (let i = 0; i < labs.length; i++) {
+    const d = PHY_ENG.deltaE00(labs[i][0], t0) + 1.2 * PHY_ENG.deltaE00(labs[i][1], tt);
+    if (d < bs) { bs = d; bi = i; }
+  }
+  return bi;
+}
+
+function cmyKEntry(theta) {
+  const me = DATA.presets && DATA.presets.creative && DATA.presets.creative.metallic_extremes;
+  const mirror = state.cmyK === "mirror";
+  const src = mirror
+    ? (me && me.mirror_bright ? me.mirror_bright.settings : null)
+    : (me && me.super_black ? me.super_black.settings : null);
+  const fallback = mirror
+    ? { power_pct: 64, speed_mm_s: 3400, freq_khz: 3795, pulse_ns: 2, interval_mm: 0.01,
+        hatch_angle_deg: 0, passes: 1, defocus_mm: 0, hatch_angle2_deg: null }
+    : { power_pct: 75, speed_mm_s: 2265, freq_khz: 2058, pulse_ns: 2, interval_mm: 0.0394,
+        hatch_angle_deg: 0, passes: 3, defocus_mm: 0, hatch_angle2_deg: null };
+  const settings = src || fallback;
+  const p = PHY_ENG.predict(settings, state.material, calib, [0, theta], false);
+  return { settings, labs: [p.lab_d65[0], p.lab_d65[1]] };
+}
+
+async function encodeCmyCycle() {
+  const [W, H] = gridDims();
+  const data = sampleGrid(state.imgs.main, W, H);
+  const n = W * H;
+  const theta = state.cmyTheta;
+  const labs = await cmyAtlasLabs(theta);
+  if (!cmyCache.pick) cmyCache.pick = cmyPickTriple(labs); // triple depends only on labs; reuse per theta/material/calib
+  const pick = cmyCache.pick;
+  if (!pick) throw new Error("no CMY triple found in the gamut atlas");
+  const useK = state.cmyK !== "none";
+  const sep = cmySeparate(data, n, useK);
+  const chans = useK ? ["c", "m", "y", "k"] : ["c", "m", "y"];
+  if (state.cmyIntensity === "threshold") {
+    for (const ch of chans) {
+      const a = sep[ch];
+      for (let i = 0; i < n; i++) a[i] = a[i] >= state.cmyThresh ? 1 : 0;
+    }
+  }
+  const kInfo = useK ? cmyKEntry(theta) : null;
+  const ramp = state.cmyIntensity === "ramp";
+  const KL = ramp ? state.cmyLevels : 1;
+  const own = ramp ? cmyOwnerArgmax(sep, n, chans, KL)
+    : state.cmyDither === "benday" ? cmyAssignBenday(sep, W, H, chans, state.cmyCell)
+    : cmyAssignDiffusion(sep, W, H, chans);
+
+  const layers = [];
+  const pix = new Int16Array(n).fill(-1);
+  const notes = [];
+  const addLayer = (name, settings, l0, lt, memberFn) => {
+    const mask = new Uint8Array(n);
+    let cnt = 0;
+    for (let i = 0; i < n; i++) {
+      if (memberFn(i)) { mask[i] = 1; pix[i] = layers.length; cnt++; }
+    }
+    if (!cnt) return;
+    const pv0 = labToSrgbArr(l0), pvT = labToSrgbArr(lt);
+    layers.push({ name, settings, mask, srgb0: pv0, pv0, pvT, count: cnt });
+  };
+  for (let ci = 0; ci < chans.length; ci++) {
+    const ch = chans[ci];
+    const isK = ch === "k";
+    if (isK && state.cmyK === "mirror") {
+      // mirror is binary: gloss, not tone, carries it
+      addLayer("mirror", kInfo.settings, kInfo.labs[0], kInfo.labs[1],
+        (i) => own[i] === ci && sep.k[i] >= 0.5);
+      continue;
+    }
+    if (!ramp) {
+      const l0 = isK ? kInfo.labs[0] : labs[pick[ch]][0];
+      const lt = isK ? kInfo.labs[1] : labs[pick[ch]][1];
+      const st = isK ? kInfo.settings : atlas[pick[ch]].settings;
+      addLayer(CMY_NAMES[ch], st, l0, lt, (i) => own[i] === ci);
+      continue;
+    }
+    const roleLab0 = isK ? kInfo.labs[0] : labs[pick[ch]][0];
+    const nextLab0 = isK ? kInfo.labs[0] : labs[pick[CMY_NEXT[ch]]][0];
+    for (let l = 1; l <= KL; l++) {
+      const ei = cmyRampEntry(labs, roleLab0, nextLab0, l / KL);
+      addLayer(`${CMY_NAMES[ch]}-L${l}`, atlas[ei].settings, labs[ei][0], labs[ei][1],
+        (i) => own[i] === ci
+          && Math.min(Math.max(Math.round(sep[ch][i] * KL), 1), KL) === l);
+    }
+  }
+
+  // cycle quality report: each role's tilted color vs the next role's head-on color
+  const q = CMY_ROLES.map((r) => {
+    const [l0, lt] = labs[pick[r]];
+    return `${CMY_NAMES[r][0].toUpperCase()}→${CMY_NAMES[CMY_NEXT[r]][0].toUpperCase()} ` +
+      `ΔE ${PHY_ENG.deltaE00(lt, labs[pick[CMY_NEXT[r]]][0]).toFixed(1)}`;
+  });
+  const idq = CMY_ROLES.map((r) =>
+    `${CMY_NAMES[r][0].toUpperCase()} ΔE ${PHY_ENG.deltaE00(labs[pick[r]][0], CMY_ANCHORS[r]).toFixed(1)}`);
+  $("cmy-status").textContent =
+    `cycle at ${theta}°: ${q.join(" · ")} (lower = cleaner cycle; <5 good, <10 usable)` +
+    ` — head-on hue fit: ${idq.join(" · ")}`;
+  notes.push(`CMY cycle: head-on each channel shows its own hue; at ${theta}° tilt C→M, M→Y, Y→C. ` +
+    "The oxide gamut mutes screen CMY; judge by the previews. Calibrate on the colour card first for trustworthy absolutes.");
+  if (pick.relaxed)
+    notes.push("The gamut couldn't fill all three hue sectors at these settings - hue constraints were relaxed; expect looser C/M/Y identity.");
+  if (state.cmyDither === "benday" && !ramp)
+    notes.push(`Ben Day screens: cell ${state.cmyCell} px = ${(state.cmyCell * state.pitchMm).toFixed(2)} mm at screen angles C 15° / M 75° / Y 0° / K 45°.`);
+  if (state.cmyK === "mirror")
+    notes.push("Mirror K renders tan in the diffuse preview; on metal it reads as bright specular steel that flashes at the mirror angle.");
+  if (state.cmyK === "black")
+    notes.push("K preview shows the model's uncalibrated hypothesis (dark violet); deep-dose magnetite blacks typically mark closer to neutral black than predicted (vendor black-anneal charts).");
+
+  const steelRgb = labToSrgbArr(CMY_STEEL);
+  const pv = {
+    original: (i) => [data[4 * i] / 255, data[4 * i + 1] / 255, data[4 * i + 2] / 255],
+    head_on: (i) => (pix[i] < 0 ? steelRgb : layers[pix[i]].pv0),
+  };
+  pv[`tilted_${theta}`] = (i) => (pix[i] < 0 ? steelRgb : layers[pix[i]].pvT);
+  return { W, H, layers, pix, thetaMax: theta,
+    palette: CMY_ROLES.map((r) => ({ entry: atlas[pick[r]], requested: CMY_ANCHORS[r],
+      dE: PHY_ENG.deltaE00(labs[pick[r]][0], CMY_ANCHORS[r]).toFixed(1) })),
+    previews: pv, notes, previewOrder: ["original", "head_on", `tilted_${theta}`] };
+}
+
 // ------------------------------------------------ rendering
 function renderResult(res) {
   state.result = res;
@@ -1589,6 +1950,7 @@ async function run() {
     else if (state.mode === "dual")
       res = state.encoderMode === "single" || state.encoder === "single"
         ? await encodeDualSingle() : encodeDualPairs();
+    else if (state.mode === "cmy") res = await encodeCmyCycle();
     else res = await encodeIridescent();
     renderResult(res);
   } catch (err) {
@@ -1648,6 +2010,31 @@ function wire() {
   $("revealchan").addEventListener("change", (e) => { state.revealChan = e.target.value; schedule(); });
   $("revealang").addEventListener("change", (e) => { state.revealAng = +e.target.value; schedule(); });
   $("iridchan").addEventListener("change", (e) => { state.iridChan = e.target.value; schedule(); });
+  // CMY cycle mode (additive; the box-toggle listener leaves the original handler untouched)
+  document.querySelectorAll('input[name="mode"]').forEach((r) =>
+    r.addEventListener("change", () => {
+      $("box-cmy").style.display = r.value === "cmy" ? "" : "none";
+    }));
+  num("cmy-theta", "cmyTheta", 20, 80, true);
+  num("cmy-levels", "cmyLevels", 2, 8, true);
+  num("cmy-cell", "cmyCell", 2, 12, true);
+  $("cmy-intensity").addEventListener("change", (e) => {
+    state.cmyIntensity = e.target.value;
+    $("cmy-ramp-box").style.display = e.target.value === "ramp" ? "" : "none";
+    $("cmy-thresh-box").style.display = e.target.value === "threshold" ? "" : "none";
+    schedule();
+  });
+  $("cmy-dither").addEventListener("change", (e) => {
+    state.cmyDither = e.target.value;
+    $("cmy-cell-box").style.display = e.target.value === "benday" ? "" : "none";
+    schedule();
+  });
+  $("cmy-thresh").addEventListener("input", (e) => {
+    state.cmyThresh = parseFloat(e.target.value) / 100;
+    $("cmy-thresh-val").textContent = `${e.target.value}%`;
+    schedule();
+  });
+  $("cmy-k").addEventListener("change", (e) => { state.cmyK = e.target.value; schedule(); });
   $("calib-import").addEventListener("change", (e) => {
     const f = e.target.files[0];
     if (!f) return;
