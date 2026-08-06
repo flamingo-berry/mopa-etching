@@ -39,3 +39,23 @@ Calibration on the manufacturer colour card typically reaches dE00 2-5.
 - LightBurn Colour Card (manufacturer download): 12 recipes for the 60W-M7,
   used as anchors, presets, and the default calibration grid. The card asks for
   8/10/55 ns — not real M7 waveforms; the constraint engine flags the snap.
+
+## Workflow
+
+```
+pip install numpy scipy pytest colour-science tmm --break-system-packages
+python3 scripts/prep_data.py      # regenerate bundled data (needs /tmp/ridb clone)
+python3 -m pytest                 # 25 tests: constraints, TMM vs reference, anchors, calibration round-trip
+python3 scripts/run_probe.py      # input-space report + 8000-pt sweep + preset mining
+python3 scripts/build_panel.py    # emit artifacts/dist/mopa_panel.html
+python3 scripts/build_compiler.py # emit artifacts/dist/mopa_image_compiler.html
+python3 scripts/build_pages.py    # emit shop guide + landing page
+python3 scripts/parity_dump.py && node tests/js/parity.test.mjs
+```
+
+## Calibration
+
+Mark the colour card once on your stock, open the panel's Calibration drawer,
+set each patch to the color you saw (daylight, straight on), press Fit. Export
+the JSON to keep it; import it into future panel builds. The same fit exists in
+Python (`mopa.calibrate.fit`) with multi-starts and a conditioning report.
