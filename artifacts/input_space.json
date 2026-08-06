@@ -1,0 +1,318 @@
+{
+ "machine": {
+  "model": "OmTech LYF-60W",
+  "source": "OmTech LYF-60W manual V20240830 (user upload) + JPT M7 family datasheet",
+  "rated_power_W": 60.0,
+  "wavelength_nm": 1064.0,
+  "pulse_ns_range": [
+   2,
+   500
+  ],
+  "freq_khz_range": [
+   1,
+   4000
+  ],
+  "speed_mm_s_range": [
+   1,
+   7000
+  ],
+  "power_pct_range": [
+   0,
+   100
+  ],
+  "power_pct_advisory": [
+   10,
+   75
+  ],
+  "power_pct_life_warning": 80,
+  "field_mm": [
+   175,
+   175
+  ],
+  "f_theta_mm": 254.0,
+  "beam_diameter_mm": 7.0,
+  "M2": 1.3,
+  "spot_radius_um": 32.0,
+  "rayleigh_mm": 2.1,
+  "max_depth_single_pass_mm": 0.07,
+  "min_line_width_mm": 0.15,
+  "notes": [
+   "spot radius computed: w0 = 2*M2*lambda*f/(pi*D) ~ 32 um (not published by OmTech)",
+   "manual focus only; defocus modeled as w(z)=w0*sqrt(1+(z/zR)^2)"
+  ]
+ },
+ "waveforms": [
+  {
+   "tau_ns": 2,
+   "f_range_khz": [
+    1,
+    4000
+   ],
+   "cutoff_khz": 1950,
+   "E_max_mJ": 0.0308,
+   "collapse_zone_khz": [
+    1,
+    1950
+   ],
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 4,
+   "f_range_khz": [
+    1,
+    4000
+   ],
+   "cutoff_khz": 1350,
+   "E_max_mJ": 0.0444,
+   "collapse_zone_khz": [
+    1,
+    1350
+   ],
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 6,
+   "f_range_khz": [
+    1,
+    4000
+   ],
+   "cutoff_khz": 975,
+   "E_max_mJ": 0.0615,
+   "collapse_zone_khz": [
+    1,
+    975
+   ],
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 9,
+   "f_range_khz": [
+    1,
+    4000
+   ],
+   "cutoff_khz": 600,
+   "E_max_mJ": 0.1,
+   "collapse_zone_khz": [
+    1,
+    600
+   ],
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 13,
+   "f_range_khz": [
+    1,
+    3000
+   ],
+   "cutoff_khz": 412,
+   "E_max_mJ": 0.1456,
+   "collapse_zone_khz": [
+    1,
+    412
+   ],
+   "confidence": "medium"
+  },
+  {
+   "tau_ns": 20,
+   "f_range_khz": [
+    1,
+    3000
+   ],
+   "cutoff_khz": 225,
+   "E_max_mJ": 0.2667,
+   "collapse_zone_khz": [
+    1,
+    225
+   ],
+   "confidence": "medium"
+  },
+  {
+   "tau_ns": 30,
+   "f_range_khz": [
+    1,
+    3000
+   ],
+   "cutoff_khz": 187,
+   "E_max_mJ": 0.3209,
+   "collapse_zone_khz": [
+    1,
+    187
+   ],
+   "confidence": "medium"
+  },
+  {
+   "tau_ns": 45,
+   "f_range_khz": [
+    1,
+    2000
+   ],
+   "cutoff_khz": 150,
+   "E_max_mJ": 0.4,
+   "collapse_zone_khz": [
+    1,
+    150
+   ],
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 60,
+   "f_range_khz": [
+    1,
+    2000
+   ],
+   "cutoff_khz": 135,
+   "E_max_mJ": 0.4444,
+   "collapse_zone_khz": [
+    1,
+    135
+   ],
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 80,
+   "f_range_khz": [
+    1,
+    2000
+   ],
+   "cutoff_khz": 112,
+   "E_max_mJ": 0.5357,
+   "collapse_zone_khz": [
+    1,
+    112
+   ],
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 100,
+   "f_range_khz": [
+    1,
+    1000
+   ],
+   "cutoff_khz": 105,
+   "E_max_mJ": 0.5714,
+   "collapse_zone_khz": [
+    1,
+    105
+   ],
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 150,
+   "f_range_khz": [
+    1,
+    1000
+   ],
+   "cutoff_khz": 57,
+   "E_max_mJ": 1.0526,
+   "collapse_zone_khz": [
+    1,
+    57
+   ],
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 200,
+   "f_range_khz": [
+    1,
+    1000
+   ],
+   "cutoff_khz": 45,
+   "E_max_mJ": 1.3333,
+   "collapse_zone_khz": [
+    1,
+    45
+   ],
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 250,
+   "f_range_khz": [
+    1,
+    900
+   ],
+   "cutoff_khz": 42,
+   "E_max_mJ": 1.4286,
+   "collapse_zone_khz": [
+    1,
+    42
+   ],
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 350,
+   "f_range_khz": [
+    1,
+    600
+   ],
+   "cutoff_khz": 40,
+   "E_max_mJ": 1.5,
+   "collapse_zone_khz": [
+    1,
+    40
+   ],
+   "confidence": "high"
+  },
+  {
+   "tau_ns": 500,
+   "f_range_khz": [
+    1,
+    500
+   ],
+   "cutoff_khz": 30,
+   "E_max_mJ": 2.0,
+   "collapse_zone_khz": [
+    1,
+    30
+   ],
+   "confidence": "high"
+  }
+ ],
+ "sliders": {
+  "power_pct": [
+   0,
+   100
+  ],
+  "speed_mm_s": [
+   1,
+   7000
+  ],
+  "freq_khz": [
+   1,
+   4000
+  ],
+  "pulse_ns": [
+   2,
+   4,
+   6,
+   9,
+   13,
+   20,
+   30,
+   45,
+   60,
+   80,
+   100,
+   150,
+   200,
+   250,
+   350,
+   500
+  ],
+  "interval_mm": [
+   0.001,
+   0.5
+  ],
+  "hatch_angle_deg": [
+   0,
+   180
+  ],
+  "passes": [
+   1,
+   10
+  ],
+  "defocus_mm": [
+   -3,
+   3
+  ]
+ }
+}
