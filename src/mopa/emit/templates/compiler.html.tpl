@@ -62,6 +62,8 @@ progress { width: 100%; height: 6px; }
           <label><input type="radio" name="mode" value="full" checked> full color</label>
           <label><input type="radio" name="mode" value="dual"> dual view (angle reveal)</label>
           <label><input type="radio" name="mode" value="irid"> iridescent</label>
+          <label><input type="radio" name="mode" value="cmy"> CMY cycle
+            <span class="help" tabindex="0" data-tip="One color image is separated into cyan / magenta / yellow channels. Each channel is marked with settings chosen so that head-on it shows its own hue, and at the chosen tilt angle the hues rotate one step: cyan reads magenta, magenta reads yellow, yellow reads cyan. Tilting the part cycles the whole image's colors." data-pos="below">?</span></label>
         </div>
 
         <div class="modebox" id="box-full">
@@ -123,6 +125,30 @@ progress { width: 100%; height: 6px; }
             </select>
             <span class="help" tabindex="0" data-tip="One grayscale layer in LightBurn grayscale image mode: pixel gray drives power, power drives oxide thickness, thickness drives the interference color ramp. Head-on the image renders through the gold-purple-blue ramp; tilting slides every tone backward through it - a full-image shimmer." data-pos="below">?</span>
           </div>
+        </div>
+        <div class="modebox" id="box-cmy" style="display:none">
+          <div class="optrow">tilt &theta;
+            <span class="valwrap"><input type="text" class="valbox" id="cmy-theta" value="60"><span class="unit">°</span></span>
+            <span class="help" tabindex="0" data-tip="Viewing angle from the surface normal at which the color cycle completes: at 0 deg each channel shows its own hue; at theta each shows the next one (C to M, M to Y, Y to C). Tilting from 0 to theta sweeps the cycle. 45-75 deg is the practical range; larger theta gives a stronger, more reliable shift. At 45/60/75 deg the search uses the baked atlas instantly; other angles trigger a one-time recompute (progress bar)." data-pos="below">?</span>
+          </div>
+          <div class="optrow">intensity <select id="cmy-intensity">
+              <option value="halftone" selected>halftone coverage (dot density)</option>
+              <option value="threshold">binary threshold</option>
+            </select>
+            <span class="help" tabindex="0" data-tip="What a channel's strength means on the metal. Halftone coverage: fraction of dots marked at full hue - hue exact at both angles, intensity is dot density (newsprint style). Binary threshold: above the cutoff marks at full strength (slider sets the cutoff)." data-pos="below">?</span>
+            <span id="cmy-thresh-box" style="display:none">cutoff
+              <input type="range" id="cmy-thresh" min="5" max="95" step="1" value="50" style="width:110px">
+              <span id="cmy-thresh-val">50%</span></span>
+          </div>
+          <div class="optrow">dots <select id="cmy-dither">
+              <option value="diffusion" selected>error diffusion</option>
+              <option value="benday">Ben Day dot screens</option>
+            </select>
+            <span class="help" tabindex="0" data-tip="How overlapping channels share pixels (a spot can only be burned once, so the separations must become disjoint). Error diffusion: proportional per-pixel assignment, blends read smoothly. Ben Day: classic round dot screens at the print screen angles (C 15, M 75, Y 0, K 45 deg) - the comic-book look." data-pos="below">?</span>
+            <span id="cmy-cell-box" style="display:none">cell
+              <span class="valwrap"><input type="text" class="valbox" id="cmy-cell" value="4"></span> px</span>
+          </div>
+          <div class="status" id="cmy-status"></div>
         </div>
 
         <div class="status" id="mode-status"></div>
