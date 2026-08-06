@@ -2,7 +2,10 @@
 import numpy as np
 import pytest
 
+from mopa import color as CO
 from mopa import machine as MA
+from mopa import materials as M
+from mopa import tmm as TM
 from mopa.energy import energy_state
 from mopa.machine import LaserSettings
 
@@ -59,3 +62,57 @@ def test_energy_identities():
 def test_defocus_grows_spot():
     assert MA.spot_radius_um(0.0) == pytest.approx(32.0)
     assert MA.spot_radius_um(2.1) == pytest.approx(32.0 * np.sqrt(2), rel=1e-6)
+
+
+# ---------------------------------------------------------------- TMM (D)
+def test_tmm_bare_substrate_fresnel():
+    n_sub = M.substrate_nk("304")
+    R = TM.reflectance([], n_sub, M.lam_grid(), 0.0, "s")
+    r_analytic = np.abs((1 - n_sub) / (1 + n_sub)) ** 2
+    assert np.allclose(R, r_analytic, atol=1e-12)
+
+
+def test_tmm_vs_reference_package():
+    ref_tmm = pytest.importorskip("tmm")
+    rng = np.random.default_rng(1)
+    lam = np.array([420.0, 550.0, 680.0])
+    for _ in range(40):
+        n1 = complex(1.3 + 2.5 * rng.random(), 2.5 * rng.random())
+        n2 = complex(1.3 + 2.5 * rng.random(), 2.5 * rng.random())
+        ns = complex(1.0 + 3 * rng.random(), 1 + 4 * rng.random())
+        d1, d2 = 200 * rng.random(), 300 * rng.random()
+        th = 75 * rng.random()
+        for pol in "sp":
+            mine = TM.reflectance([(np.full(3, n1), d1), (np.full(3, n2), d2)],
+                                  np.full(3, ns), lam, th, pol)
+            ref = [ref_tmm.coh_tmm(pol, [1, n1, n2, ns], [np.inf, d1, d2, np.inf],
+                                   np.deg2rad(th), L)["R"] for L in lam]
+            assert np.allclose(mine, ref, atol=1e-9)
+
+
+# ---------------------------------------------------------------- color (E)
+def test_white_point_d65():
+    xyz = CO.white_xyz("D65")
+    x = xyz[0] / xyz.sum()
+    y = xyz[1] / xyz.sum()
+    assert x == pytest.approx(0.3127, abs=2e-3)
+    assert y == pytest.approx(0.3290, abs=2e-3)
+    assert xyz[1] == pytest.approx(100.0, abs=1e-6)
+
+
+def test_delta_e00_sharma_pairs():
+    cases = [
+        ((50.0, 2.6772, -79.7751), (50.0, 0.0, -82.7485), 2.0425),
+        ((50.0, 3.1571, -77.2803), (50.0, 0.0, -82.7485), 2.8615),
+        ((50.0, 2.8361, -74.0200), (50.0, 0.0, -82.7485), 3.4412),
+        ((50.0, 2.5000, 0.0), (61.0, -5.0, 29.0), 22.8977),
+    ]
+    for lab1, lab2, expect in cases:
+        assert CO.delta_e00(np.array(lab1), np.array(lab2)) == pytest.approx(expect, abs=1e-3)
+
+
+def test_srgb_gray_for_flat_spectrum():
+    R = 0.5 * np.ones(len(M.lam_grid()))
+    rgb, oog = CO.xyz_to_srgb(CO.spectrum_to_xyz(R, "D65"))
+    assert not oog
+    assert np.max(rgb) - np.min(rgb) < 0.02  # neutral gray under its own white
