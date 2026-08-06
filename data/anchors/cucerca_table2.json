@@ -1,0 +1,57 @@
+{
+ "provenance": "Cucerca, Didyk, Seidel, Babaei, ACM TOG 39(4) 2020, Table 2, AISI 304",
+ "machine": {
+  "P_W": 20.0,
+  "spot_um": 40.0
+ },
+ "rows": [
+  {
+   "freq_khz": 650.7,
+   "power_pct": 29.5,
+   "pulse_ns": 20,
+   "speed_mm_s": 1897,
+   "lines": 7,
+   "hatch_um": 2,
+   "passes": 6,
+   "L": 64.4,
+   "a": -15.9,
+   "b": -0.3
+  },
+  {
+   "freq_khz": 887.7,
+   "power_pct": 44.0,
+   "pulse_ns": 4,
+   "speed_mm_s": 1964,
+   "lines": 3,
+   "hatch_um": 7,
+   "passes": 4,
+   "L": 66.1,
+   "a": -4.5,
+   "b": -13.0
+  },
+  {
+   "freq_khz": 973.6,
+   "power_pct": 36.0,
+   "pulse_ns": 100,
+   "speed_mm_s": 280,
+   "lines": 4,
+   "hatch_um": 15,
+   "passes": 1,
+   "L": 64.6,
+   "a": 13.9,
+   "b": 5.7
+  },
+  {
+   "freq_khz": 973.6,
+   "power_pct": 38.5,
+   "pulse_ns": 200,
+   "speed_mm_s": 280,
+   "lines": 4,
+   "hatch_um": 3,
+   "passes": 1,
+   "L": 73.5,
+   "a": 3.9,
+   "b": 36.8
+  }
+ ]
+}

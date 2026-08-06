@@ -1,0 +1,41 @@
+{
+ "provenance": "classic temper/interference color-vs-thickness anchors on steel (dense oxide n~2.2-2.5); hue families, not exact colors",
+ "sequence": [
+  {
+   "H_nm": 0,
+   "family": "silver/steel"
+  },
+  {
+   "H_nm": 30,
+   "family": "pale yellow"
+  },
+  {
+   "H_nm": 45,
+   "family": "gold/straw"
+  },
+  {
+   "H_nm": 60,
+   "family": "brown/bronze"
+  },
+  {
+   "H_nm": 75,
+   "family": "purple/violet"
+  },
+  {
+   "H_nm": 95,
+   "family": "blue"
+  },
+  {
+   "H_nm": 120,
+   "family": "pale blue/cyan"
+  },
+  {
+   "H_nm": 160,
+   "family": "2nd-order yellow/green"
+  },
+  {
+   "H_nm": 200,
+   "family": "2nd-order pink/magenta"
+  }
+ ]
+}
