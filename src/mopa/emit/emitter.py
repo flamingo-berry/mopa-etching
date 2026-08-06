@@ -33,3 +33,16 @@ def build_data(presets=None):
         "presets": presets or {},
     }
     return data
+
+
+def build_panel(out_path, presets=None):
+    data = build_data(presets)
+    html = (TPL / "panel.html.tpl").read_text()
+    html = html.replace("/*__CSS__*/", (TPL / "panel.css").read_text())
+    html = html.replace("//__PHYSICS_JS__", (TPL / "physics.js").read_text())
+    html = html.replace("//__PANEL_JS__", (TPL / "panel.js").read_text())
+    html = html.replace('"__DATA__"', json.dumps(data, separators=(",", ":")))
+    out = Path(out_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html)
+    return out
