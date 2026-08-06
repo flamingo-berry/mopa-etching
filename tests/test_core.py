@@ -90,6 +90,16 @@ def test_tmm_vs_reference_package():
             assert np.allclose(mine, ref, atol=1e-9)
 
 
+def test_tmm_r_bounded():
+    n_sub = M.substrate_nk("304")
+    for H in (10, 60, 150, 400):
+        from mopa.oxide import stack
+        layers = stack(H, {"cr2o3": .6, "fe2o3": .3, "fe3o4": .1}, 0.3, "304")
+        for th in (0, 30, 60, 80):
+            R = TM.reflectance_unpol(layers, n_sub, M.lam_grid(), th)
+            assert np.all(R >= 0) and np.all(R <= 1.0 + 1e-9)
+
+
 # ---------------------------------------------------------------- color (E)
 def test_white_point_d65():
     xyz = CO.white_xyz("D65")
