@@ -59,8 +59,8 @@ const state = {
   baseColor: "#b03080", baseChan: "m", revealSrc: "chan", revealChan: "c",
   revealAng: 60, encoder: "pairs", KL: 5,
   iridChan: "lum",
-  cmyTheta: 60, cmyIntensity: "halftone", cmyThresh: 0.5,
-  cmyDither: "diffusion", cmyCell: 4,
+  cmyTheta: 60, cmyIntensity: "halftone", cmyLevels: 4, cmyThresh: 0.5,
+  cmyDither: "diffusion", cmyCell: 4, cmyK: "black",
   result: null,   // {layers, gridW, gridH, previews, notes}
 };
 
@@ -522,7 +522,7 @@ async function encodeIridescent() {
 }
 
 // ------------------------------------------------ CMY cycle mode
-// One color image -> C/M/Y separations. The three chromatic channels get
+// One color image -> C/M/Y(/K) separations. The three chromatic channels get
 // settings picked so each shows its own hue head-on AND lands on the NEXT
 // channel's hue at tilt theta (C->M->Y->C). This rides the thin-film blue-shift:
 // tilting walks every point backward through the interference thickness ramp,
@@ -534,8 +534,8 @@ const CMY_NEXT = { c: "m", m: "y", y: "c" };
 // muted in-gamut Lab anchors for the head-on channel hues (steel oxide gamut)
 const CMY_ANCHORS = { c: [52, -16, -30], m: [45, 26, -24], y: [70, 4, 44] };
 const CMY_STEEL = [76, 0.5, 4];
-const CMY_SCREEN_DEG = { c: 15, m: 75, y: 0 }; // classic print screen angles
-const CMY_NAMES = { c: "cyan", m: "magenta", y: "yellow" };
+const CMY_SCREEN_DEG = { c: 15, m: 75, y: 0, k: 45 }; // classic print screen angles
+const CMY_NAMES = { c: "cyan", m: "magenta", y: "yellow", k: "black" };
 
 let cmyCache = { key: "", labs: null };
 async function cmyAtlasLabs(theta) {
@@ -623,12 +623,19 @@ function cmyPickTriple(labs) {
   return null;
 }
 
-function cmySeparate(data, n) {
-  const sep = { c: new Float32Array(n), m: new Float32Array(n), y: new Float32Array(n) };
+function cmySeparate(data, n, useK) {
+  const sep = { c: new Float32Array(n), m: new Float32Array(n),
+    y: new Float32Array(n), k: new Float32Array(n) };
   for (let i = 0; i < n; i++) {
-    sep.c[i] = 1 - data[4 * i] / 255;
-    sep.m[i] = 1 - data[4 * i + 1] / 255;
-    sep.y[i] = 1 - data[4 * i + 2] / 255;
+    let c = 1 - data[4 * i] / 255, m = 1 - data[4 * i + 1] / 255, y = 1 - data[4 * i + 2] / 255;
+    if (useK) {
+      const k = Math.min(c, m, y), d = 1 - k;
+      sep.k[i] = k;
+      c = d > 1e-6 ? (c - k) / d : 0;
+      m = d > 1e-6 ? (m - k) / d : 0;
+      y = d > 1e-6 ? (y - k) / d : 0;
+    }
+    sep.c[i] = c; sep.m[i] = m; sep.y[i] = y;
   }
   return sep;
 }
@@ -695,6 +702,49 @@ function cmyAssignBenday(sep, W, H, chans, cellPx) {
   return out;
 }
 
+function cmyOwnerArgmax(sep, n, chans, KL) {
+  const out = new Int8Array(n).fill(-1);
+  const floor = 1 / (2 * KL);
+  for (let i = 0; i < n; i++) {
+    let bi = -1, bv = floor;
+    for (let c = 0; c < chans.length; c++) {
+      const v = sep[chans[c]][i];
+      if (v > bv) { bv = v; bi = c; }
+    }
+    out[i] = bi;
+  }
+  return out;
+}
+
+const cmyLerpLab = (a, b, t) => [0, 1, 2].map((j) => a[j] + t * (b[j] - a[j]));
+// tone-ramp level: closest entry to (steel->role hue at t) head-on AND
+// (steel->next hue at t) tilted, so mid-tones cycle coherently too
+function cmyRampEntry(labs, roleLab0, nextLab0, t) {
+  const t0 = cmyLerpLab(CMY_STEEL, roleLab0, t);
+  const tt = cmyLerpLab(CMY_STEEL, nextLab0, t);
+  let bi = 0, bs = 1e9;
+  for (let i = 0; i < labs.length; i++) {
+    const d = PHY_ENG.deltaE00(labs[i][0], t0) + 1.2 * PHY_ENG.deltaE00(labs[i][1], tt);
+    if (d < bs) { bs = d; bi = i; }
+  }
+  return bi;
+}
+
+function cmyKEntry(theta) {
+  const me = DATA.presets && DATA.presets.creative && DATA.presets.creative.metallic_extremes;
+  const mirror = state.cmyK === "mirror";
+  const src = mirror
+    ? (me && me.mirror_bright ? me.mirror_bright.settings : null)
+    : (me && me.super_black ? me.super_black.settings : null);
+  const fallback = mirror
+    ? { power_pct: 64, speed_mm_s: 3400, freq_khz: 3795, pulse_ns: 2, interval_mm: 0.01,
+        hatch_angle_deg: 0, passes: 1, defocus_mm: 0, hatch_angle2_deg: null }
+    : { power_pct: 75, speed_mm_s: 2265, freq_khz: 2058, pulse_ns: 2, interval_mm: 0.0394,
+        hatch_angle_deg: 0, passes: 3, defocus_mm: 0, hatch_angle2_deg: null };
+  const settings = src || fallback;
+  const p = PHY_ENG.predict(settings, state.material, calib, [0, theta], false);
+  return { settings, labs: [p.lab_d65[0], p.lab_d65[1]] };
+}
 
 async function encodeCmyCycle() {
   const [W, H] = gridDims();
@@ -705,15 +755,20 @@ async function encodeCmyCycle() {
   if (!cmyCache.pick) cmyCache.pick = cmyPickTriple(labs); // triple depends only on labs; reuse per theta/material/calib
   const pick = cmyCache.pick;
   if (!pick) throw new Error("no CMY triple found in the gamut atlas");
-  const sep = cmySeparate(data, n);
-  const chans = ["c", "m", "y"];
+  const useK = state.cmyK !== "none";
+  const sep = cmySeparate(data, n, useK);
+  const chans = useK ? ["c", "m", "y", "k"] : ["c", "m", "y"];
   if (state.cmyIntensity === "threshold") {
     for (const ch of chans) {
       const a = sep[ch];
       for (let i = 0; i < n; i++) a[i] = a[i] >= state.cmyThresh ? 1 : 0;
     }
   }
-  const own = state.cmyDither === "benday" ? cmyAssignBenday(sep, W, H, chans, state.cmyCell)
+  const kInfo = useK ? cmyKEntry(theta) : null;
+  const ramp = state.cmyIntensity === "ramp";
+  const KL = ramp ? state.cmyLevels : 1;
+  const own = ramp ? cmyOwnerArgmax(sep, n, chans, KL)
+    : state.cmyDither === "benday" ? cmyAssignBenday(sep, W, H, chans, state.cmyCell)
     : cmyAssignDiffusion(sep, W, H, chans);
 
   const layers = [];
@@ -731,8 +786,28 @@ async function encodeCmyCycle() {
   };
   for (let ci = 0; ci < chans.length; ci++) {
     const ch = chans[ci];
-    addLayer(CMY_NAMES[ch], atlas[pick[ch]].settings, labs[pick[ch]][0], labs[pick[ch]][1],
-      (i) => own[i] === ci);
+    const isK = ch === "k";
+    if (isK && state.cmyK === "mirror") {
+      // mirror is binary: gloss, not tone, carries it
+      addLayer("mirror", kInfo.settings, kInfo.labs[0], kInfo.labs[1],
+        (i) => own[i] === ci && sep.k[i] >= 0.5);
+      continue;
+    }
+    if (!ramp) {
+      const l0 = isK ? kInfo.labs[0] : labs[pick[ch]][0];
+      const lt = isK ? kInfo.labs[1] : labs[pick[ch]][1];
+      const st = isK ? kInfo.settings : atlas[pick[ch]].settings;
+      addLayer(CMY_NAMES[ch], st, l0, lt, (i) => own[i] === ci);
+      continue;
+    }
+    const roleLab0 = isK ? kInfo.labs[0] : labs[pick[ch]][0];
+    const nextLab0 = isK ? kInfo.labs[0] : labs[pick[CMY_NEXT[ch]]][0];
+    for (let l = 1; l <= KL; l++) {
+      const ei = cmyRampEntry(labs, roleLab0, nextLab0, l / KL);
+      addLayer(`${CMY_NAMES[ch]}-L${l}`, atlas[ei].settings, labs[ei][0], labs[ei][1],
+        (i) => own[i] === ci
+          && Math.min(Math.max(Math.round(sep[ch][i] * KL), 1), KL) === l);
+    }
   }
 
   // cycle quality report: each role's tilted color vs the next role's head-on color
@@ -750,8 +825,12 @@ async function encodeCmyCycle() {
     "The oxide gamut mutes screen CMY; judge by the previews. Calibrate on the colour card first for trustworthy absolutes.");
   if (pick.relaxed)
     notes.push("The gamut couldn't fill all three hue sectors at these settings - hue constraints were relaxed; expect looser C/M/Y identity.");
-  if (state.cmyDither === "benday")
+  if (state.cmyDither === "benday" && !ramp)
     notes.push(`Ben Day screens: cell ${state.cmyCell} px = ${(state.cmyCell * state.pitchMm).toFixed(2)} mm at screen angles C 15° / M 75° / Y 0° / K 45°.`);
+  if (state.cmyK === "mirror")
+    notes.push("Mirror K renders tan in the diffuse preview; on metal it reads as bright specular steel that flashes at the mirror angle.");
+  if (state.cmyK === "black")
+    notes.push("K preview shows the model's uncalibrated hypothesis (dark violet); deep-dose magnetite blacks typically mark closer to neutral black than predicted (vendor black-anneal charts).");
 
   const steelRgb = labToSrgbArr(CMY_STEEL);
   const pv = {
@@ -1094,9 +1173,11 @@ function wire() {
       $("box-cmy").style.display = r.value === "cmy" ? "" : "none";
     }));
   num("cmy-theta", "cmyTheta", 20, 80, true);
+  num("cmy-levels", "cmyLevels", 2, 8, true);
   num("cmy-cell", "cmyCell", 2, 12, true);
   $("cmy-intensity").addEventListener("change", (e) => {
     state.cmyIntensity = e.target.value;
+    $("cmy-ramp-box").style.display = e.target.value === "ramp" ? "" : "none";
     $("cmy-thresh-box").style.display = e.target.value === "threshold" ? "" : "none";
     schedule();
   });
@@ -1110,6 +1191,7 @@ function wire() {
     $("cmy-thresh-val").textContent = `${e.target.value}%`;
     schedule();
   });
+  $("cmy-k").addEventListener("change", (e) => { state.cmyK = e.target.value; schedule(); });
   $("calib-import").addEventListener("change", (e) => {
     const f = e.target.files[0];
     if (!f) return;
